@@ -1,0 +1,6 @@
+Fixed A3 13.495 {'hys': 7.5, 'ttt': 0}
+Adaptive-TTT 14.076 {'hys': 4.0, 'ttt': (320, 0, 0)}
+Adaptive-Hys 12.995 {'hys': (11.0, 5.5, 5.5), 'ttt': 0}
+Load-aware 28.558 {'hm_max': 2.5, 't_th': 0.5}
+HATP-A3 12.986 {'hys0': 4.0, 'kappa': 10.0, 'hmax': 15.0, 'tau': 60.0, 'H': 5, 'delta': 1.0, 'c': 4.0, 'ttt_lo': 40, 'ttt_hi': 640, 'th_hi': -94.0}
+HATP-F 13.505 {'hys0': 6.0, 'kappa': 10.0, 'hmax': 18.0, 'tau': 30.0, 'H': 8, 'delta': 1.0, 'c': 1.0, 'ttt_lo': 100, 'ttt_hi': 1024, 'th_hi': -98.0, 'sinr_hi': 0.0}

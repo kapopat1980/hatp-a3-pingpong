@@ -1,0 +1,9 @@
+163 runs
+                                  runs   dur_min    HO   PP  deficit_db  weak_pct  PP_rate_pct  HO_per_min  p_PP_HATP_vs  p_HO_HATP_vs
+policy                                                                                                                                
+Adaptive-Hys (Protocol-2 tuned)    163  1476.944  1464   29       0.795    11.355        1.981       0.991         0.297         0.000
+Fixed A3 (Protocol-2 tuned)        163  1476.944  1439   15       0.591     9.368        1.042       0.974         0.001         0.000
+Fixed A3 0 dB / 0 ms (reference)   163  1476.944  3524  779       0.003     0.033       22.106       2.386         0.000         0.000
+Fixed A3 3 dB / 160 ms (untuned)   163  1476.944  2022   82       0.135     0.805        4.055       1.369         0.000         0.000
+HATP-A3                            163  1476.944  1802   34       0.221     2.812        1.887       1.220           NaN           NaN
+HATP-A3 w/o history                163  1476.944  1812   47       0.220     2.795        2.594       1.227         0.003         0.023

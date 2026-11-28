@@ -1,0 +1,5 @@
+Fixed A3 best J after round 2 10.576 {'hys': 7, 'ttt': 0}
+Adaptive-TTT best J after round 2 12.21 {'hys': 6, 'ttt': (160, 100, 64)}
+Adaptive-Hys best J after round 2 10.578 {'hys': (8, 7, 6), 'ttt': 0}
+Load-aware best J after round 2 25.727 {'hm_max': 1, 't_th': 0.0}
+HATP-A3 best J after round 2 10.726 {'hys0': 4.0, 'kappa': 8.0, 'hmax': 18.0, 'tau': 60.0, 'H': 5, 'delta': 2.0, 'c': 1.0, 'ttt_lo': 100, 'ttt_hi': 640, 'th_hi': -98.0}

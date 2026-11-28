@@ -1,0 +1,7 @@
+Fixed A3 best J 12.185 {'hys': 6, 'ttt': 80}
+Adaptive-TTT best J 13.019 {'hys': 6, 'ttt': (256, 160, 100)}
+Adaptive-Hys best J 12.305 {'hys': (6, 5, 4), 'ttt': 80}
+Load-aware best J 25.832 {'hm_max': 3, 't_th': 0.0}
+HATP-A3 best J 11.019 {'hys0': 4.0, 'kappa': 6.0, 'hmax': 12.0, 'tau': 30.0, 'H': 3, 'delta': 1.0, 'c': 2.0, 'ttt_lo': 64, 'ttt_hi': 480, 'th_hi': -98.0}
+Fuzzy dev J 16.056
+QL dev J 14.563
