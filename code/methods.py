@@ -160,10 +160,12 @@ class HATP(Base):
             ssn = 10 * np.log10(sim.sinrF[np.arange(U), sim.serving])
             urg = np.clip((p['sinr_hi'] - ssn) / 10.0, 0, 1)
         hys = np.full(U, p['hys0'])
+        if p.get('hys_min') is not None:                         # HATP-R: urgency-scaled margin relief (serving link degrading -> lower base margin)
+            hys = p['hys0'] - urg * (p['hys0'] - p['hys_min'])
         if p['use_hist']:
             g = np.clip(1 - (now - sim.t_left) / T_PP, 0, 1)
             pen = p['kappa'] * (1 + self.score) * g * (b == sim.prev_cell) * (1 - urg)
-            hys = np.clip(hys + pen, p['hys0'], p['hmax'])
+            hys = np.clip(hys + pen, hys, p['hmax'])
         enter = margin > hys
         ttt = np.full(U, float(p['ttt_mid']))
         if p['use_trend']:

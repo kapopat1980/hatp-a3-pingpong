@@ -35,7 +35,8 @@ def pathloss_db(d2):
 
 
 class Sim:
-    def __init__(self, seed, density=200, speed_kmh=30.0, n_ue=60, t_end=300.0):
+    def __init__(self, seed, density=200, speed_kmh=30.0, n_ue=60, t_end=300.0, mob='gm'):
+        self.mob = mob
         self.seed, self.density, self.speed = seed, density, speed_kmh / 3.6
         self.U, self.t_end = n_ue, t_end
         self.C = int(round(density * (AREA / 1000.0) ** 2))
@@ -51,6 +52,12 @@ class Sim:
         th = rng.uniform(0, 2 * np.pi, U)
         v_mean, th_mean = v.copy(), th.copy()
         alpha, sig_v, sig_th = 0.85, 0.15 * self.speed, 0.35
+        if self.mob == 'rwp':                                 # random waypoint (no pause), speed ~ U(0.5, 1.5) x mean
+            wp = rng.uniform(0, AREA, size=(U, 2)); vrw = self.speed * rng.uniform(0.5, 1.5, U)
+        elif self.mob == 'manhattan':                         # 100 m blocks, turn left/right/straight at each junction
+            BLK = 100.0; hd = rng.integers(0, 4, U); vman = self.speed * rng.uniform(0.8, 1.2, U)
+            DIRS = np.array([[1, 0], [0, 1], [-1, 0], [0, -1]], float)
+            pos[hd % 2 == 0, 1] = np.round(pos[hd % 2 == 0, 1] / BLK) * BLK; pos[hd % 2 == 1, 0] = np.round(pos[hd % 2 == 1, 0] / BLK) * BLK
         S = rng.normal(0, SH_STD, (U, C))
         steps = int(self.t_end / DT)
 
@@ -79,13 +86,28 @@ class Sim:
 
         for k in range(steps):
             self.t = k * DT
-            # ---- mobility (Gauss-Markov)
-            v = alpha * v + (1 - alpha) * v_mean + np.sqrt(1 - alpha ** 2) * sig_v * rng.normal(size=U)
-            v = np.clip(v, 0.2, None)
-            th = alpha * th + (1 - alpha) * th_mean + np.sqrt(1 - alpha ** 2) * sig_th * rng.normal(size=U)
-            step = v * DT
-            old = pos.copy()
-            pos[:] = (pos + np.stack([step * np.cos(th), step * np.sin(th)], 1)) % AREA
+            if self.mob == 'gm':
+                # ---- mobility (Gauss-Markov)
+                v = alpha * v + (1 - alpha) * v_mean + np.sqrt(1 - alpha ** 2) * sig_v * rng.normal(size=U)
+                v = np.clip(v, 0.2, None)
+                th = alpha * th + (1 - alpha) * th_mean + np.sqrt(1 - alpha ** 2) * sig_th * rng.normal(size=U)
+                step = v * DT
+                old = pos.copy()
+                pos[:] = (pos + np.stack([step * np.cos(th), step * np.sin(th)], 1)) % AREA
+            elif self.mob == 'rwp':
+                v = vrw; step = v * DT; old = pos.copy()
+                dv = wp - pos; dist = np.linalg.norm(dv, axis=1) + 1e-9; arr = dist <= step
+                pos[:] = np.where(arr[:, None], wp, pos + dv / dist[:, None] * step[:, None])
+                th = np.arctan2(dv[:, 1], dv[:, 0])
+                if arr.any(): wp[arr] = rng.uniform(0, AREA, size=(int(arr.sum()), 2))
+            else:
+                v = vman; step = v * DT; old = pos.copy()
+                new = (pos + DIRS[hd] * step[:, None]) % AREA
+                ax = (hd % 2)
+                crossed = np.floor(old[np.arange(U), ax] / BLK) != np.floor(new[np.arange(U), ax] / BLK)
+                turn = crossed & (rng.random(U) < 0.5)
+                hd = np.where(turn, (hd + rng.choice([1, 3], U)) % 4, hd)
+                pos[:] = new; th = np.arctan2(DIRS[hd][:, 1], DIRS[hd][:, 0])
             vel = np.stack([v * np.cos(th), v * np.sin(th)], 1)
             self.vel, self.speed_now = vel, v
             # ---- channel
