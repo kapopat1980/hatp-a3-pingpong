@@ -1,0 +1,38 @@
+{
+ "Fixed A3": {
+  "hys": 7.5,
+  "ttt": 0
+ },
+ "Adaptive-TTT": {
+  "hys": 0.0,
+  "ttt": [
+   160,
+   100,
+   0
+  ]
+ },
+ "Adaptive-Hys": {
+  "hys": [
+   11.0,
+   5.5,
+   5.5
+  ],
+  "ttt": 0
+ },
+ "Load-aware": {
+  "hm_max": 0.5,
+  "t_th": 0.5
+ },
+ "HATP-A3": {
+  "hys0": 2.0,
+  "kappa": 2.0,
+  "hmax": 18.0,
+  "tau": 30.0,
+  "H": 3,
+  "delta": 0.0,
+  "c": 0.0,
+  "ttt_lo": 100,
+  "ttt_hi": 640,
+  "th_hi": -102.0
+ }
+}

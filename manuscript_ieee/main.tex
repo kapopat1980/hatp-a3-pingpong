@@ -1,0 +1,1008 @@
+\documentclass{ieeeaccess}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\DeclareUnicodeCharacter{00B1}{\ensuremath{\pm}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{00B7}{\ensuremath{\cdot}}
+\DeclareUnicodeCharacter{00B2}{\ensuremath{^2}}
+\DeclareUnicodeCharacter{2013}{--}
+\DeclareUnicodeCharacter{2014}{---}
+\DeclareUnicodeCharacter{03B8}{\ensuremath{\theta}}
+\DeclareUnicodeCharacter{2190}{\ensuremath{\leftarrow}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{00B5}{\ensuremath{\mu}}
+\DeclareUnicodeCharacter{03BC}{\ensuremath{\mu}}
+\DeclareUnicodeCharacter{03B7}{\ensuremath{\eta}}
+\DeclareUnicodeCharacter{03A3}{\ensuremath{\Sigma}}
+\DeclareUnicodeCharacter{03BA}{\ensuremath{\kappa}}
+\DeclareUnicodeCharacter{0394}{\ensuremath{\Delta}}
+\DeclareUnicodeCharacter{03B4}{\ensuremath{\delta}}
+\DeclareUnicodeCharacter{03C1}{\ensuremath{\rho}}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\neq}}
+\DeclareUnicodeCharacter{03C4}{\ensuremath{\tau}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{03C0}{\ensuremath{\pi}}
+\DeclareUnicodeCharacter{2026}{\ldots}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{03C3}{\ensuremath{\sigma}}
+\DeclareUnicodeCharacter{0304}{}
+\DeclareUnicodeCharacter{0302}{}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{00A0}{~}
+\DeclareUnicodeCharacter{2009}{\,}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}\usepackage{algorithmic}\usepackage{algorithm}\usepackage{graphicx}\usepackage{textcomp}\usepackage{booktabs}\usepackage{adjustbox}\usepackage{tabularx}\usepackage{longtable}\usepackage{url}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+\newlength{\xfigwd}\setlength{\xfigwd}{\columnwidth}
+\history{Manuscript submitted for review.}
+\doi{10.1109/ACCESS.2026.DOI-PLACEHOLDER}
+\title{History-Aware Hysteresis and Trend-Predictive Time-to-Trigger for Suppressing Ping-Pong Handovers in Ultra-Dense Small-Cell Networks}
+\author{\uppercase{Kalpesh Popat}\authorrefmark{1} [ORCID: PLACEHOLDER] AND \uppercase{Divyakant Meva}\authorrefmark{1} [ORCID: PLACEHOLDER]}
+\address[1]{Faculty of Computer Applications, Marwadi University, Rajkot, Gujarat, India}
+\corresp{Corresponding author: Kalpesh Popat (e-mail: kapopat@gmail.com).}
+\tfootnote{[FUNDING: not applicable]}
+\markboth{Popat and Meva: Suppressing ping-pong handovers in ultra-dense small-cell networks}{Popat and Meva: Suppressing ping-pong handovers in ultra-dense small-cell networks}
+\begin{abstract}
+Ping-pong handovers, in which a user equipment (UE) returns to the cell it has just left, are frequent in ultra-dense small-cell networks. This paper proposes HATP-A3, a lightweight scheme within the 3GPP event-A3 framework combining a decaying, cell-pair-specific margin penalty towards a recently left cell with a trend-driven time-to-trigger from the standard set. It is compared in simulation with tuned fixed-A3, adaptive and learning-based baselines, using separate development and test seeds and Holm-corrected paired tests. At 30 km/h and 200 cells/km², HATP-A3 lowers the ping-pong rate from 17.0\% to 5.6\% of handovers (p\textless0.001), but the handover-failure rate rises from 10.4\% to 15.0\% and the composite reliability cost is not lower. When every method is tuned for the lowest ping-pong under the same failure limits, HATP-A3 has no overall advantage at a 15\% failure level (15.6\% vs 14.7\%). A post-hoc failure-aware variant, HATP-R, that also lowers the base margin when the serving SINR falls reaches 12.4\% against 15.7\% for an exhaustively tuned fixed A3 on new seeds and keeps the lowest rate with frozen settings under random-waypoint and Manhattan mobility, at a lower handover-failure rate, but with more radio-link failures, lower throughput and a higher composite cost, and not at 10 km/h. On a real LTE log, HATP-A3 has 59\% fewer ping-pongs than an untuned A3, but a large fixed hysteresis suppresses more. The scheme is therefore a different point on the ping-pong and failure trade-off and not a dominating one.
+\end{abstract}
+\begin{keywords}
+Handover, ping-pong, ultra-dense networks, small cells, 3GPP A3 event, time-to-trigger, hysteresis, mobility robustness optimization, 5G, B5G
+\end{keywords}
+\titlepgskip=-15pt
+\maketitle
+\section{Introduction}
+Network densification is a central lever for capacity in 4G, 5G and beyond-5G (B5G) systems: operators deploy small cells with inter-site distances of tens of metres, so a moving user equipment (UE) crosses cell boundaries far more often than in macro networks {[}25, 12{]}. Each handover (HO) consumes signalling, interrupts the data path for a short time, and carries a risk of failure. When the serving-cell and target-cell signals are of similar strength, as they are along much of a small-cell boundary, shadowing and measurement noise can make the preferred cell alternate. The UE then hands over to a neighbour and shortly afterwards back to the original cell. This ping-pong effect is one of the standard mobility problems discussed in surveys of 5G and ultra-dense handover management {[}1{]}, {[}9{]}, {[}23{]}, {[}12{]}, {[}14{]}, {[}29{]}.
+
+The Third Generation Partnership Project (3GPP) event-A3 procedure counters it with three configurable quantities: a hysteresis (Hys) and offset that define how much better the neighbour must be, and a time-to-trigger (TTT) during which the condition must hold. Their values trade ping-pong against late handover and radio link failure (RLF): a large margin or TTT suppresses unnecessary handovers but lets the serving link degrade before the UE moves. Mobility robustness optimization (MRO) therefore tunes these parameters, and a large body of recent work adapts them to speed, load or radio conditions {[}8{]}, {[}26{]}, {[}19{]}, {[}30{]}, using fuzzy logic {[}2{]}, {[}3{]}, or reinforcement learning {[}4{]}, {[}22{]}, {[}21{]}, {[}20{]}, {[}28{]}. A data-driven study has also examined how efficient handovers are in operational mobile networks {[}15{]}.
+
+\textbf{Gap.} Reading the verified 2020-2026 literature collected for this study, we observe four gaps. (1) Most adaptive schemes set Hys/TTT from the current speed, load or signal level, but do not remember which cell pair has just bounced; the penalty is therefore not specific to the returning transition. (2) Learning-based schemes need training data or state tables and are not always compared against a carefully tuned standard A3 baseline under identical channel realisations. (3) Fuzzy and rule-based schemes use instantaneous inputs and typically do not use the short-term trend of the measured margin to accelerate or cancel a pending trigger. (4) Results are often reported as a single ping-pong figure, while the side effects (handover failure, RLF, throughput, signalling) and the conditions under which an improvement disappears are less often shown. These statements describe our reading of the sources we could verify; they are not a claim that no other work exists.
+
+\textbf{Contributions.} This paper makes the following contributions.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{HATP-A3}, a standards-aware ping-pong mitigation scheme combining a decaying, cell-pair-specific, per-UE ping-pong penalty on the handover margin with a trend-gated TTT and a prediction-based trigger cancellation. It uses only A3 quantities and TTT values from the standard set, requires no training, and adds O(W) work per UE per measurement period, W being a short window.
+\item
+  A \textbf{transparent evaluation protocol}: a vectorised Python simulator with common random numbers across methods, separate development seeds (tuning) and test seeds (reporting), 95\% confidence intervals, and Holm-corrected paired Wilcoxon tests.
+\item
+  A comparison against \textbf{six baselines and three ablations} in a default scenario and in speed and density sweeps, reporting ping-pong, handover count, RLF, handover failure, signal-to-interference-plus-noise ratio (SINR)/throughput and signalling overhead.
+\item
+  \textbf{Robustness and validation checks}: a second protocol with equal tuning budgets, tuning over three speeds, fresh seeds and a deep Q-network baseline; sensitivity to simulator settings and to the composite-cost weights; a runtime table; and open-loop replays of two real drive-test logs.
+\item
+  An \textbf{honest account of trade-offs}: HATP-A3 reduces the ping-pong rate in most conditions but does not win on composite cost or throughput against a well-tuned fixed A3; we report where and why.
+\end{enumerate}
+
+The remainder of the paper is organised as follows. Section II reviews related work, Section III describes the system model, Section IV formulates the problem, Section V presents HATP-A3, Section VI gives the simulation setup, Section VII presents and discusses results, Section VIII lists limitations and Section IX concludes.
+
+\section{Related Work}
+\textbf{Surveys and context.} Surveys cover handover management in ultra-dense and small-cell networks {[}25{]}, {[}9{]}, {[}23{]}, {[}12{]}, {[}14{]}, {[}29{]}, {[}34{]}, {[}35{]} and the handover-parameter optimisation techniques used in 5G {[}1{]}. We use them for background only; their conclusions are not re-tested here.
+
+\textbf{Adaptive handover control parameters (HCPs).} Several works adapt A3 parameters. Alhammadi et al. {[}8{]} adapt the handover margin and TTT according to UE speed, with serving and target reference signal received power (RSRP) as measurement inputs. Mohamed et al. {[}26{]} adapt HCPs using cell load capacity in a B5G/6G heterogeneous network. Mbulwa et al. {[}19{]} self-optimise threshold, hysteresis and TTT jointly, and Panhwer et al. {[}30{]} study mobility-state- and handover-direction-aware handover control parameter (HCP) optimisation. Junejo et al. {[}10{]} address adaptive handover management in high-mobility networks, and Chen et al. {[}18{]} propose an adaptive handover algorithm for high-speed railway. Al Achhab et al. {[}33{]} propose an idiosyncratic, per-UE adaptation of handover parameters in Long Term Evolution-Advanced (LTE-A) heterogeneous networks, Saman et al. {[}38{]} study mobility-aware handover optimisation with adaptive TTT in 5G, Alablani and Arafah {[}32{]} propose an adaptive cell-selection scheme for 5G ultra-dense networks, and Kim et al. {[}31{]} propose cooperative, adaptive load-aware handover optimisation. Our baselines Adaptive-TTT, Adaptive-Hys and Load-aware (Section VI) are simple representatives of the speed-based and load-based families.
+
+\textbf{Fuzzy-logic methods.} Hwang et al. {[}2{]} use fuzzy logic with SINR and horizontal speed as inputs to set the handover margin (HOM) and TTT for 5G ultra-dense networks, and report evaluation in terms of the number of handovers, ping-pong ratio and throughput against event A3. Alraih et al. {[}3{]} propose a fuzzy-logic controller for mobility robustness optimisation in B5G networks, evaluated on handover probability, failure, ping-pong, latency and interruption time, and Tashan et al. {[}24{]} combine weighted and fuzzy-logic models. We re-implement the method of {[}2{]} as the fuzzy baseline.
+
+\textbf{Learning-based methods.} Reinforcement learning (RL) has been applied to handover decisions and parameter selection in dense and ultra-dense networks {[}4{]}, {[}22{]}, {[}21{]}, {[}20{]}, {[}28{]}, {[}5{]}, {[}16{]}, including SDN-assisted deep Q-learning {[}36{]}, a deep-RL scheme with a multi-key-performance-indicator (KPI) reward for 4G LTE {[}37{]}, RL combined with optimisation for mmWave {[}40{]}, bandit-based mobility-aware control for 6G decoupled RANs {[}7{]} and AI-driven handover and load balancing for ultra-dense 5G/6G networks {[}13{]}; an overview of RL for ultra-dense small-cell handover is given in {[}9{]}. He et al. {[}4{]} use deep Q-learning to select handover parameters according to signal fading, supported by a long short-term memory (LSTM)-aided digital twin. Such methods can adapt to the environment but require training, and their state and reward design affects reproducibility. Our Q-learning baseline is a generic tabular agent and is not a reproduction of any one of these works.
+
+\textbf{Prediction-assisted handover.} Prediction of future signal quality is used to anticipate handovers; for example Ziani et al. {[}27{]} forecast multi-step RSRP with an encoder-decoder LSTM and report a mean absolute error of 2.07 and 2.33 on two real drive-test datasets, and other works use LSTM, federated learning or gradient boosting for handover prediction {[}6, 11{]}; Riaz et al. {[}39{]} study a data-driven MLP handover decision method for 5G small-cell HetNets. HATP-A3 uses a far simpler predictor, a least-squares slope over a short window, because only the sign and rough size of the trend are needed to gate the TTT.
+
+\textbf{Analytical and measurement studies.} Analytical handover models for heterogeneous networks {[}17{]} and a data-driven study of handover efficiency in mobile networks {[}15{]} provide context for the problem.
+
+Table I summarises the verified works by approach family. The "role" column states how each work is used in this paper; classification is based on the titles and abstracts we verified.
+
+\begin{table}[!t]
+\caption{Verified 2020-2026 open-access works (Scopus-indexed venues) by approach family. Titles and DOIs are in the reference list.}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Ref.} & \textbf{Year} & \textbf{Venue} & \textbf{Approach family} & \textbf{Role here} \\
+\midrule
+1 & 2021 & Sensors & survey/HCP & Background \\
+2 & 2022 & Electronics & Fuzzy logic & Fuzzy baseline source \\
+3 & 2022 & Sensors & Fuzzy logic & Context \\
+4 & 2023 & Sensors & Reinforcement learning & Context \\
+5 & 2022 & Sensors & Reinforcement learning & Context \\
+6 & 2024 & Sensors & Prediction-assisted & Context \\
+7 & 2026 & Sensors & Bandit-based HO & Context \\
+8 & 2020 & Applied Sciences & Adaptive HCP & Speed-adaptive baselines (context) \\
+9 & 2022 & Applied Sciences & Survey / overview & Background \\
+10 & 2025 & Computers & Adaptive HO & Context \\
+11 & 2025 & Computers & Prediction-assisted & Context \\
+12 & 2025 & Technologies & Survey / overview & Background \\
+13 & 2025 & Technologies & AI-driven HO and load balancing & Context \\
+14 & 2025 & Technologies & Survey / overview & Background \\
+15 & 2025 & Electronics & Data-driven measurement & Context \\
+16 & 2026 & Inventions & Reinforcement learning & Context \\
+17 & 2025 & Mathematics & Analytical model & Context \\
+18 & 2021 & IEEE Access & Adaptive HO & Context \\
+19 & 2024 & IEEE Access & Adaptive HCP & Context \\
+20 & 2025 & IEEE Access & Reinforcement learning & Context \\
+21 & 2023 & IEEE Access & Reinforcement learning & Context \\
+22 & 2021 & IEEE Access & Reinforcement learning & Context \\
+23 & 2021 & IEEE Access & Survey / overview & Background \\
+24 & 2024 & IEEE Access & Fuzzy logic & Context \\
+25 & 2020 & IEEE Access & Survey / overview & Background \\
+26 & 2024 & TELKOMNIKA & Load-aware HCP & Load-aware baseline source \\
+27 & 2025 & TELKOMNIKA & RSRP forecasting & Context \\
+28 & 2025 & J. King Saud Univ. Comput. Inf. Sci. & Reinforcement learning & Context \\
+29 & 2025 & J. King Saud Univ. Comput. Inf. Sci. & Survey / overview & Background \\
+30 & 2026 & PLOS ONE & Adaptive HCP & Context \\
+31 & 2025 & IEEE OJCOMS & Load-aware HCP & Context \\
+32 & 2021 & IEEE Access & Adaptive cell selection & Context \\
+33 & 2021 & IEEE Access & Adaptive HCP & Context \\
+34 & 2023 & Applied Sciences & Survey / overview & Background \\
+35 & 2023 & EURASIP J. Wirel. Commun. Netw. & Survey / overview & Background \\
+36 & 2026 & Telecom & Reinforcement learning & Context \\
+37 & 2026 & J. Eng. Appl. Sci. & Reinforcement learning & Context \\
+38 & 2026 & Int. J. Electron. Telecommun. & Adaptive TTT & Context \\
+39 & 2025 & J. Netw. Syst. Manag. & Machine learning & Context \\
+40 & 2024 & Digit. Commun. Netw. & Reinforcement learning & Context \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\textbf{What is new.} Relative to the works above that we could verify, HATP-A3 differs in combining three elements: (a) a penalty that is specific to the transition back to a recently left cell and that decays with the time since leaving and with a per-UE ping-pong score, rather than a global or speed-based parameter change; (b) a TTT selected from the 3GPP set on the basis of the predicted margin and a cancellation rule for triggers whose predicted margin collapses; and (c) an evaluation that reports side effects and uses tuned fixed A3 as a strong baseline. Ingredients such as Kalman-filter prediction with adaptive TTT and hysteresis, or use of UE history for handover prediction, exist in earlier non-journal or pre-2020 sources that are outside our reference rules. We therefore claim novelty of the combination only, to the best of our search.
+
+\section{System Model}
+\textbf{Deployment.} A square area of 1000 m × 1000 m with wrap-around (torus) boundaries contains C small cells placed as a homogeneous Poisson point process; the default density is 200 cells/km², and 50, 100 and 400 cells/km² are used in the density sweep. Each cell transmits at 24 dBm on a 3.5 GHz carrier with 20 MHz bandwidth. Base-station height is 10 m and UE height 1.5 m. N = 60 UEs are present.
+
+\textbf{Mobility.} UEs move according to a Gauss-Markov model with step Δt = 0.1 s. Speed and heading follow
+
+\begin{equation}
+\begin{gathered}v_{t+1}=a\,v_t+(1-a)\bar v+\sqrt{1-a^2}\,\sigma_v n_1,\\ \theta_{t+1}=a\,\theta_t+(1-a)\bar\theta+\sqrt{1-a^2}\,\sigma_\theta n_2\end{gathered}
+\end{equation}
+
+
+with memory a = 0.85, \(\sigma_v\) = 0.15·v̄, \(\sigma_\theta\) = 0.35 rad, standard normal n1, n2, and speed floor 0.2 m/s. Each UE has its own mean speed v̄ drawn uniformly within ±20\% of the scenario speed, and a mean heading θ̄ drawn uniformly at start. The scenario speed is 30 km/h by default and 3, 10, 30, 60 and 90 km/h in the sweep.
+
+\textbf{Channel.} The path loss follows the 3GPP urban micro (UMi) non-line-of-sight (NLOS) form,
+
+\begin{equation}
+\begin{gathered}PL(d)=35.3\log_{10}(d_{3D})+22.4+21.3\log_{10}(f_c)\\-0.3(h_{UE}-1.5)\ \mathrm{[dB]},\\ d_{3D}=\sqrt{d^2+(h_{BS}-h_{UE})^2}\end{gathered}
+\end{equation}
+
+
+with fc in GHz. Log-normal shadowing with standard deviation 7.82 dB is generated independently for every UE-cell link and evolves as a first-order autoregressive process in travelled distance, S(t+1) = ρ·S(t) + sqrt(1−ρ²)·7.82·n, with ρ = exp(−Δd/13 m) (Gudmundson model, decorrelation distance 13 m). Fast fading is not modelled; its effect on the measurement is represented by additive measurement noise. The true received power of cell j is \(P_{j}\) = \(P_{tx}\) − PL − \(S_{j}\).
+
+\textbf{Measurement and filtering.} At each step the UE measures RSRP with additive Gaussian noise (standard deviation 2 dB) and applies first-order layer-3 filtering with coefficient 0.5 per step, F(t) = 0.5·F(t−1) + 0.5·M(t). All handover decisions use the filtered RSRP F. The simulator also keeps the true power for the SINR calculation, so decisions are based on noisy measurements while performance is evaluated on the true channel.
+
+\textbf{SINR and throughput.} The SINR of UE u served by cell s is
+
+\begin{equation}
+\begin{gathered}\mathrm{SINR}_u=\frac{P_s}{\eta\sum_{j\neq s}P_j+N_0},\\ N_0=-174\,\mathrm{dBm/Hz}+10\log_{10}(20\,\mathrm{MHz})+9\,\mathrm{dB}\end{gathered}
+\end{equation}
+
+
+where the activity factor η = 0.15 represents the fraction of time and frequency in which a neighbouring cell interferes (partial load). The per-UE rate is R = 0.75 · (B / \(n_{s}\)) · log2(1 + SINR), where \(n_{s}\) is the number of UEs attached to the serving cell. This is a Shannon-based proxy, not a link-level throughput. A UE in outage has rate zero, and in the step of a completed handover the rate is halved to represent the interruption.
+
+\textbf{Event A3 and handover execution.} For UE u with serving cell s, the strongest filtered neighbour is b = argmax\_\{j≠s\} \(F_{j}\). The entering condition of event A3 with zero offset is
+
+\begin{equation}
+F_b-F_s>\mathrm{Hys}
+\end{equation}
+
+
+and the UE triggers a handover when (4) holds continuously for TTT; the timer is reset when the condition fails or the best neighbour changes. Because the step is 100 ms, the effective TTT resolution is 100 ms (a timer is 0 at detection and a trigger fires when the timer is at least TTT). TTT takes values from the 3GPP set \{0, 40, 64, 80, 100, 128, 160, 256, 320, 480, 512, 640, 1024, 1280\} ms (the subset used here).
+
+\textbf{Failure model.} At execution of a triggered handover, the attempt fails (handover failure, HOF) if the instantaneous true SINR of the serving cell or of the target cell is below −10 dB; the UE then re-establishes on the strongest filtered cell with an outage of 0.5 s. Radio link failure (RLF) is declared when the exponentially smoothed serving SINR is below −8 dB for 1 s; the UE then re-establishes on the strongest filtered cell with an outage of 1 s. A ping-pong is a successful handover to the cell the UE left at most 5 s earlier. These thresholds were chosen once, using a fixed A3 configuration on development seeds, so that failures occur at non-trivial but not dominating rates (Section VI).
+
+\textbf{Signalling.} Each handover attempt costs 7 messages (measurement report and the handover request, acknowledgement, command, completion and path-switch exchange), and each re-establishment after RLF or HOF costs 4 messages. These counts are modelling assumptions used to compare methods, not measured values.
+
+\section{Problem Formulation}
+Let the handover sequence of UE u be a list of events (\(t_{k}\), \(c_{k−1}\) → \(c_{k}\)). The ping-pong indicator is pp\_k = 1 if \(c_{k}\) = \(c_{k−2}\) and \(t_{k}\) − \(t_{k−1}\) ≤ \(T_{\mathrm{pp}}\) = 5 s, and otherwise 0. Over a run of duration T with N UEs, the per-UE-minute metrics are
+
+\begin{equation}
+\begin{gathered}RLF=\tfrac{\#\mathrm{RLF}}{N T/60},\\ HOFR=100\,\tfrac{\#\mathrm{failed}}{\#\mathrm{attempts}},\ SIG=\tfrac{\#\mathrm{messages}}{N T/60}\end{gathered}
+\end{equation}
+
+
+together with the mean SINR (dB), the mean throughput (Mbit/s) and the outage fraction. The control problem is to choose, for each UE and time, the margin Hys\_u(t) and TTT\_u(t) in the standard sets so as to keep PPR low without inflating RLF, HOF or signalling. Because these goals conflict, a single scalar cost is used only for tuning and for a summary comparison:
+
+\begin{equation}
+J=PP+2\,HOF+5\,RLF+0.1\,HO
+\end{equation}
+
+
+The weights are a modelling choice that penalises failures more than ping-pongs and unnecessary handovers lightly; they were fixed before tuning and are reported so that readers can substitute their own. The primary evidence in Section VII is the individual metrics, not J.
+
+\section{Proposed Algorithm: HATP-A3}
+HATP-A3 runs in the UE (or equivalently in the serving cell using the UE\textquotesingle s measurement reports) for every measurement period. It modifies the margin and the TTT of the A3 procedure, and otherwise leaves the procedure unchanged.
+
+\textbf{State per UE.} The previous serving cell p and the time \(t_{\mathrm{left}}\) at which it was left; a ping-pong score z ≥ 0; and a short buffer of the last W filtered margins of the current best neighbour b relative to the serving cell.
+
+\textbf{(i) History penalty.} The score decays exponentially, z ← z·exp(−Δt/τ), and increases by 1 whenever a completed handover is a ping-pong. When the candidate b equals the previous cell p, the margin is raised by
+
+\begin{equation}
+\begin{gathered}g=\max\!\big(0,1-\tfrac{t-t_{\mathrm{left}}}{T_{\mathrm{pp}}}\big),\\ \pi=\kappa(1+z)\,g\,(1-u),\ \mathrm{Hys}_{\mathrm{eff}}=\min(\mathrm{Hys}_{\max},\mathrm{Hys}_0+\pi)\end{gathered}
+\end{equation}
+
+
+and \(\mathrm{Hys}_{\mathrm{eff}}\) = \(\mathrm{Hys}_0\) for every other candidate. The factor g makes the penalty largest immediately after leaving p and zero after \(T_{\mathrm{pp}}\). The urgency factor u ∈ {[}0, 1{]} reduces the penalty when the serving link is weak:
+
+\begin{equation}
+u=\mathrm{clip}\!\big(\tfrac{\theta_{\mathrm{hi}}-F_s}{\theta_{\mathrm{hi}}-\theta_{\mathrm{lo}}},0,1\big)
+\end{equation}
+
+
+\textbf{(ii) Trend-gated TTT and cancellation.} Let m(t) = \(F_b\)(t) − \(F_s\)(t) and let s be the least-squares slope of the last W values of m (dB per step). The predicted margin after H steps is m̂ = m + s·H. With δ and c non-negative constants,
+
+\begin{equation}
+\mathrm{TTT}=\begin{cases}\mathrm{TTT}_{\mathrm{lo}}&\hat m\ge \mathrm{Hys}_{\mathrm{eff}}+\delta\ \text{(rising)}\\ \text{cancel trigger}&\hat m<\mathrm{Hys}_{\mathrm{eff}}-c,\ u<0.5\\ \mathrm{TTT}_{\mathrm{hi}}&\text{otherwise}\end{cases}
+\end{equation}
+
+
+When the serving link is urgent (u ≥ 0.5), the short \(\mathrm{TTT}_{\mathrm{lo}}\) is used and cancellation is disabled, so that mitigation does not prolong a failing link. \(\mathrm{TTT}_{\mathrm{lo}}\) and \(\mathrm{TTT}_{\mathrm{hi}}\) are taken from the 3GPP TTT set.
+
+\textbf{Algorithm 1 -- HATP-A3 (per UE, every measurement period)}
+
+\begin{algorithm}[!t]\caption{HATP-A3 decision step for one UE (serving cell $s$, previous cell $p$)}\footnotesize
+\begin{algorithmic}[1]
+\STATE $z\leftarrow z\,e^{-\Delta t/\tau}$; $b\leftarrow\arg\max_{j\ne s}F_j$; $m\leftarrow F_b-F_s$; append $m$ to the margin buffer
+\STATE $u\leftarrow\mathrm{clip}((\theta_{\mathrm{hi}}-F_s)/(\theta_{\mathrm{hi}}-\theta_{\mathrm{lo}}),0,1)$; $\mathrm{Hys}_{\mathrm{eff}}\leftarrow\mathrm{Hys}_0$
+\IF{$b=p$}\STATE $\mathrm{Hys}_{\mathrm{eff}}\leftarrow\min(\mathrm{Hys}_{\max},\mathrm{Hys}_0+\kappa(1+z)\max(0,1-(t-t_{\mathrm{left}})/T_{\mathrm{pp}})(1-u))$\ENDIF
+\STATE $s_{\mathrm{lin}}\leftarrow$ least-squares slope of the last $W$ margins; $\hat m\leftarrow m+s_{\mathrm{lin}}H$; $\mathit{enter}\leftarrow(m>\mathrm{Hys}_{\mathrm{eff}})$
+\IF{$\hat m<\mathrm{Hys}_{\mathrm{eff}}-c$ \AND $u<0.5$}\STATE $\mathit{enter}\leftarrow$ false (cancel)\ENDIF
+\STATE $\mathrm{TTT}\leftarrow\mathrm{TTT}_{\mathrm{lo}}$ if ($\hat m\ge\mathrm{Hys}_{\mathrm{eff}}+\delta$ or $u\ge0.5$), else $\mathrm{TTT}_{\mathrm{hi}}$
+\STATE run the A3 timer with $(\mathit{enter},\mathrm{TTT})$; on expiry hand over to $b$
+\STATE on a completed handover $s\to b$: $p\leftarrow s$, $t_{\mathrm{left}}\leftarrow t$; if it is a ping-pong, $z\leftarrow z+1$
+\end{algorithmic}\end{algorithm}
+
+
+\textbf{Complexity.} Finding the best neighbour is O(C) but is part of the standard measurement process and is shared by all methods. HATP-A3 adds O(W) operations per UE per period (one least-squares slope over W samples) and O(1) state (p, \(t_{\mathrm{left}}\), z) plus a W-sample buffer. W is 6 in all experiments, so the added cost is a few multiply-adds per period. No training, no model storage and no inter-cell exchange are needed. In the simulator the buffer holds the history of all cells for convenience; a UE needs only the margin history of its current best candidate.
+
+\textbf{Standards awareness.} HATP-A3 uses event A3 and the TTT set of the standard. The base hysteresis \(\mathrm{Hys}_0\) is a normal A3 hysteresis. The history penalty is a margin increase applied to one neighbour, which corresponds to a cell-individual offset for the previous cell rather than a change of the global hysteresis; its tuned maximum (\(\mathrm{Hys}_{\max}\) = 18 dB for the main configuration) exceeds the largest hysteresis that can be configured in New Radio (NR). In 3GPP TS 38.331 (V19.4.0, Release 19) the IE Hysteresis is an integer 0--30 with 0.5 dB steps, i.e. 0--15 dB; the A3 offset a3-Offset is −30\ldots30 in 0.5 dB steps (−15\ldots15 dB); and cellIndividualOffset takes values from −24 dB to 24 dB (Q-OffsetRange, 1--2 dB steps). The \(\mathrm{Hys}_0\) and fixed-A3 values used here (4--8 dB) lie inside the hysteresis range, and the TTT values used (64, 100, 160, 640 ms) belong to the standard TimeToTrigger set. A penalty above 15 dB is therefore realisable only through offset-type quantities (cell-individual offset, up to 24 dB) and not through the hysteresis field. Where the penalty can be signalled by the network, the scheme runs without UE changes; running it in the UE would need a vendor-specific extension.
+
+\textbf{What the design does not do.} HATP-A3 does not choose the best target cell by load or SINR, does not coordinate between UEs, and does not learn from outcomes. Its behaviour depends on the ten parameters in Table III, tuned on development seeds (at one operating point in Protocol 1 and over three speeds in Protocol 2).
+
+\section{Simulation Setup}
+\textbf{Simulator.} The simulator is written in Python with NumPy and is vectorised over UEs; a 300 s run with 60 UEs and 200 cells takes a few seconds. All randomness in mobility, shadowing and measurement noise depends only on the seed, not on the handover method, so each seed is a common random realisation for all methods (paired design). Method-internal randomness exists only in the Q-learning training.
+
+\begin{table*}[!t]
+\caption{Simulation parameters.}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Area / boundary & 1000 m × 1000 m, wrap-around \\
+Cell density & 200 cells/km² default; 50, 100, 400 in sweep \\
+Cell placement & Poisson point process (per-seed layout) \\
+Carrier / bandwidth & 3.5 GHz / 20 MHz \\
+Transmit power & 24 dBm per cell \\
+Heights & BS 10 m, UE 1.5 m \\
+Path loss & 3GPP UMi NLOS form, Eq. (2) \\
+Shadowing & 7.82 dB, AR(1) in distance, decorrelation 13 m, per link \\
+Fast fading & Not modelled (2 dB measurement noise) \\
+Layer-3 filter & a = 0.5 per 100 ms step \\
+Interference activity η & 0.15 \\
+Noise & −174 dBm/Hz + 10·log10(20 MHz) + 9 dB \\
+UEs & 60, full buffer \\
+Mobility & Gauss-Markov, a = 0.85, σv = 0.15 v̄, σθ = 0.35 rad \\
+Speed & 30 km/h default; 3, 10, 30, 60, 90 km/h in sweep \\
+Time step / duration & 0.1 s; 300 s (main test), 200 s (sweeps, tuning) \\
+RLF & EMA SINR < −8 dB for 1 s; 1 s outage \\
+HOF & instantaneous serving or target SINR < −10 dB at execution; 0.5 s outage \\
+Ping-pong window T\_pp & 5 s \\
+Signalling per attempt / re-establishment & 7 / 4 messages \\
+Development seeds & 1-6 (tuning) \\
+Q-learning training seeds & 101-130 \\
+Test seeds & 1001-1030 (main), 1001-1020 (sweeps) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+
+\textbf{Scenario calibration.} With full-load interference (η = 1) most handover attempts failed (60-90\% of attempts in a trial with a fixed A3 configuration on development seeds), which would make all comparisons uninformative. The activity factor and the failure thresholds were therefore set once (η = 0.15, HOF −10 dB, RLF −8 dB) using fixed A3 on development seeds 1-2 only. No method comparison and no test seed was used for this step.
+
+\textbf{Methods.} Table III lists the compared methods, how each was obtained, and the tuned values. Baselines are re-implementations from the descriptions in the cited papers where the papers specify the method, and are labelled as interpretations or representatives where they do not.
+
+\begin{table*}[!t]
+\caption{Compared methods and tuned parameters.}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Method} & \textbf{Mechanism} & \textbf{Parameters} & \textbf{Fidelity / note} \\
+\midrule
+Fixed A3 & Standard A3, Hys and TTT constant & Tuned: hys=7, ttt=0 & Strong standard baseline \\
+Adaptive-TTT & TTT by speed class (<20, 20-60, >60 km/h), constant Hys & Tuned: hys=6, TTT per class=(160, 100, 64) ms & Representative of speed-aware TTT; class values not taken from [8] (its table was not available to us) \\
+Adaptive-Hys & Hys by speed class, constant TTT & Tuned: Hys per class=(8, 7, 6) dB, TTT=0 ms & Representative; form (4, 3, 2 dB by class) follows the speed-dependent margins quoted in [26] \\
+Load-aware & Margin from RSRP ratio, relieved by serving load; time-of-stay and load filters; TTT formula & Tuned: HM\_max=1, T\_th=0.0 s & Interpretation of [26]; the paper is ambiguous on several points (Section 8) \\
+Fuzzy (FLDHDT) & Mamdani fuzzy: SINR and speed → HOM, TTT; 9 rules; direction filter & Not tuned (paper-specified) & From [2]; output membership shapes not specified, so 9 evenly spaced levels and weighted-mean defuzzification were assumed \\
+Q-learning HCP & Tabular Q-learning over 12 (Hys, TTT) actions; 18 states & Trained on seeds 101-130, greedy at test & Generic agent, not a reproduction of any single paper \\
+HATP-A3 & Proposed, Section 5 & Tuned: hys0=4.0, kappa=8.0, hmax=18.0, tau=60.0, H=5, delta=2.0, c=1.0, ttt\_lo=100, ttt\_hi=640, th\_hi=-98.0 & Proposed \\
+HATP w/o history & κ = 0 (no history penalty) & Same as HATP-A3 & Ablation \\
+HATP w/o trend & TTT fixed at 160 ms, no cancellation & Same as HATP-A3 & Ablation \\
+HATP w/o urgency & u = 0 & Same as HATP-A3 & Ablation \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+
+\textbf{Tuning protocol (Protocol 1).} All tuning used development seeds 1-6, 200 s runs, the default scenario (200 cells/km², 30 km/h) and the cost J of Eq. (7). In round 1, fixed A3, Adaptive-TTT, Adaptive-Hys and Load-aware were tuned by exhaustive grids (24, 16, 20 and 12 configurations) and HATP-A3 by a 40-configuration random search. Because the round-1 optima of several methods lay on the edge of their grids, a second round with extended ranges was run for the same five methods (24, 12, 16, 6 and 40 configurations), and the better of the two rounds was kept. HATP-A3 therefore had more tuning evaluations than any baseline. The best dev-set costs were: Fixed A3 10.58, Adaptive-Hys 10.58, HATP-A3 10.73, Adaptive-TTT 12.21, Load-aware 25.73. The tuned fixed A3 and Adaptive-Hys configurations therefore had a slightly lower development cost than HATP-A3. Parameters were frozen before the test runs, and the test runs were executed once. Speed and density sweeps use the parameters tuned at 30 km/h and 200 cells/km², so they also test how well each method generalises to other conditions.
+
+\textbf{Statistics.} Each metric is averaged per run. The tables report the mean over seeds and the half-width of the 95\% Student-t confidence interval. Methods are compared with HATP-A3 by two-sided paired Wilcoxon signed-rank tests across seeds, with Holm correction across the comparisons within each metric. The main test uses 30 seeds and the sweeps 20 seeds per scenario. With this many seeds, small differences can be statistically significant; effect sizes (relative changes) are therefore given alongside p-values.
+
+\section{Results and Discussion}
+\subsection{Main comparison at the default operating point}
+Table IV gives the results over the 30 test seeds (mean ± 95\% CI) and Fig. 1 shows the main metrics.
+
+\begin{table*}[!t]
+\caption{Main test results, 200 cells/km², 30 km/h.}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Method} & \textbf{PP rate (\%)} & \textbf{PP /UE-min} & \textbf{HO /UE-min} & \textbf{RLF /UE-min} & \textbf{HOF rate (\%)} & \textbf{SINR (dB)} & \textbf{Thr (Mbit/s)} & \textbf{Signalling /UE-min} & \textbf{J} \\
+\midrule
+Fixed A3 & 17.01 ± 0.16 & 3.47 ± 0.03 & 20.43 ± 0.12 & 0.000 ± 0.000 & 10.45 ± 0.18 & 8.66 ± 0.05 & 41.01 ± 0.18 & 169.2 ± 1.1 & 10.28 \\
+Adaptive-TTT & 16.39 ± 0.16 & 2.85 ± 0.03 & 17.41 ± 0.11 & 0.004 ± 0.001 & 17.45 ± 0.24 & 8.21 ± 0.05 & 39.55 ± 0.18 & 162.3 ± 1.1 & 11.97 \\
+Adaptive-Hys & 16.98 ± 0.16 & 3.45 ± 0.04 & 20.35 ± 0.12 & 0.000 ± 0.000 & 10.54 ± 0.19 & 8.65 ± 0.05 & 40.99 ± 0.18 & 168.8 ± 1.1 & 10.28 \\
+Load-aware & 5.72 ± 0.18 & 0.21 ± 0.01 & 3.64 ± 0.04 & 4.132 ± 0.038 & 36.81 ± 0.41 & 4.08 ± 0.06 & 28.63 ± 0.18 & 65.4 ± 0.4 & 25.48 \\
+Fuzzy (FLDHDT) & 19.47 ± 0.24 & 3.26 ± 0.05 & 16.75 ± 0.10 & 1.316 ± 0.030 & 11.32 ± 0.18 & 7.05 ± 0.07 & 37.30 ± 0.21 & 146.1 ± 0.9 & 15.79 \\
+Q-learning HCP & 18.38 ± 0.76 & 3.21 ± 0.29 & 17.21 ± 0.91 & 0.201 ± 0.035 & 19.06 ± 1.29 & 7.68 ± 0.12 & 38.23 ± 0.32 & 165.0 ± 5.1 & 13.87 \\
+HATP-A3 & 5.56 ± 0.06 & 1.14 ± 0.01 & 20.53 ± 0.11 & 0.016 ± 0.002 & 15.01 ± 0.17 & 8.16 ± 0.05 & 39.35 ± 0.18 & 183.7 ± 1.0 & 10.53 \\
+HATP w/o history & 20.52 ± 0.18 & 4.94 ± 0.05 & 24.08 ± 0.12 & 0.002 ± 0.001 & 9.93 ± 0.17 & 8.66 ± 0.05 & 40.91 ± 0.17 & 197.8 ± 1.2 & 12.67 \\
+HATP w/o trend & 6.03 ± 0.09 & 0.96 ± 0.02 & 15.92 ± 0.09 & 0.067 ± 0.006 & 21.77 ± 0.22 & 7.64 ± 0.06 & 37.97 ± 0.19 & 160.4 ± 1.0 & 11.75 \\
+HATP w/o urgency & 5.56 ± 0.06 & 1.14 ± 0.01 & 20.53 ± 0.11 & 0.016 ± 0.002 & 15.01 ± 0.17 & 8.16 ± 0.05 & 39.35 ± 0.18 & 183.7 ± 1.0 & 10.53 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+
+\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{figures/fig_main_bars.png}\caption{Main metrics at 200 cells/km² and 30 km/h (mean over test seeds, error bars 95\% CI).}\end{figure}
+
+
+\emph{Fig. 1. Main metrics at 200 cells/km² and 30 km/h (mean over test seeds, error bars 95\% CI).}
+
+\textbf{Ping-pong.} HATP-A3 lowers the ping-pong rate from 17.01\% (tuned fixed A3) to 5.56\% (-67.3\%), and the ping-pong events per UE-minute from 3.47 to 1.14. The ping-pong rate of HATP-A3 is also 66\%, 67\%, 71\% and 70\% lower than Adaptive-TTT, Adaptive-Hys, the fuzzy method and Q-learning. The load-aware method has a similar ping-pong rate (5.72\%), but, as discussed below, for a different reason.
+
+\textbf{Handover count.} The total handover rate of HATP-A3 (20.53 per UE-min) is almost the same as that of fixed A3 (20.43); the scheme removes returns but not the other handovers. The ratio of ping-pong events to all handovers falls because the numerator falls, not because the total falls, and the number of handovers is higher than for the fuzzy method (16.75), the Q-learning method (17.21) and Adaptive-TTT (17.41).
+
+\textbf{Failures.} RLF is rare for fixed A3 and the adaptive baselines under the calibrated failure model (0.000 per UE-min), and it remains small for HATP-A3 (0.016). The handover-failure rate of HATP-A3 (15.01\%) is 44\% higher than that of fixed A3 (10.45\%) and higher than that of the fuzzy method (11.32\%), but lower than Adaptive-TTT (17.45\%) and Q-learning (19.06\%). The fuzzy method has a higher RLF rate (1.316) and Q-learning also has some RLF (0.201).
+
+\textbf{Signal quality, throughput and signalling.} The mean SINR of HATP-A3 (8.16 dB) is 0.50 dB lower than that of fixed A3 (8.66 dB), mean throughput is 4.1\% lower (39.35 vs 41.01 Mbit/s), and the outage fraction is 3.05\% against 1.98\%. Signalling is 8.6\% higher (183.7 vs 169.2 messages per UE-min), which is consistent with the larger number of handover attempts (24.2 vs 22.8 per UE-min, successful plus failed) and of re-establishments after failure. These are the costs of the mitigation in this setting.
+
+\subsection{Statistical significance}
+\begin{table*}[!t]
+\caption{HATP-A3 relative to each baseline (paired Wilcoxon, Holm-corrected p, 30 test seeds). A negative change is a decrease; for PP rate, HO, RLF, HOF, signalling and J lower is better; for throughput higher is better. "n/a" means the baseline value is zero.}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Metric} & \textbf{Fixed A3} & \textbf{Adaptive-TTT} & \textbf{Adaptive-Hys} & \textbf{Load-aware} & \textbf{Fuzzy (FLDHDT)} & \textbf{Q-learning HCP} \\
+\midrule
+PP rate & -67.3\% (p <0.001) & -66.0\% (p <0.001) & -67.2\% (p <0.001) & -2.6\% (p 0.201) & -71.4\% (p <0.001) & -69.7\% (p <0.001) \\
+HO count & +0.5\% (p 0.007) & +18.0\% (p <0.001) & +0.9\% (p <0.001) & +463.6\% (p <0.001) & +22.6\% (p <0.001) & +19.3\% (p <0.001) \\
+RLF & n/a (p <0.001) & +327.3\% (p <0.001) & n/a (p <0.001) & -99.6\% (p <0.001) & -98.8\% (p <0.001) & -92.2\% (p <0.001) \\
+HOF rate & +43.7\% (p <0.001) & -14.0\% (p <0.001) & +42.4\% (p <0.001) & -59.2\% (p <0.001) & +32.5\% (p <0.001) & -21.3\% (p <0.001) \\
+Throughput & -4.1\% (p <0.001) & -0.5\% (p <0.001) & -4.0\% (p <0.001) & +37.4\% (p <0.001) & +5.5\% (p <0.001) & +2.9\% (p <0.001) \\
+Signalling & +8.6\% (p <0.001) & +13.1\% (p <0.001) & +8.8\% (p <0.001) & +181.0\% (p <0.001) & +25.8\% (p <0.001) & +11.4\% (p <0.001) \\
+Composite J & +2.4\% (p <0.001) & -12.1\% (p <0.001) & +2.4\% (p <0.001) & -58.7\% (p <0.001) & -33.4\% (p <0.001) & -24.1\% (p <0.001) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+
+Of 90 Holm-corrected comparisons between HATP-A3 and the other methods across all ten metrics, 78 are significant at the 0.05 level. The one ping-pong comparison that is not significant is against the load-aware method (Holm p 0.201). On the composite cost J, HATP-A3 is significantly different from fixed A3 (Holm p \textless0.001; J = 10.53 vs 10.28). Against the other baselines, the J difference (HATP-A3 minus baseline, Holm p) is Adaptive-TTT: -1.45 (p \textless0.001), Adaptive-Hys: +0.24 (p \textless0.001), Load-aware: -14.95 (p \textless0.001), Fuzzy (FLDHDT): -5.27 (p \textless0.001), Q-learning HCP: -3.35 (p \textless0.001). Statistical significance with 30 paired seeds is easy to reach; the practical question is the size of each effect, which Table V reports.
+
+\subsection{Ablation}
+Without the history penalty, the ping-pong rate rises to 20.52\%, higher than fixed A3, and the handover count rises to 24.08 per UE-min. The history penalty is therefore the component that produces the reduction. Without trend gating, the ping-pong rate is 6.03\% (slightly higher than the full scheme) and the handover count falls to 15.92, but the handover-failure rate rises to 21.77\% and RLF to 0.067. The trend gate thus mostly protects against failures; without it the scheme is more conservative and fails more. Removing the urgency guard changes nothing (5.56\% and 15.01\%, identical to the full scheme). A direct check showed that the serving filtered RSRP never fell below the activation threshold (−98 dBm) in the dense scenario at 30 or 90 km/h, so the guard was never active. This ablation is therefore uninformative here: it neither supports nor refutes the value of the guard. A sparser deployment or a lower transmit power would be needed to test it.
+
+\subsection{Speed sweep}
+Tables VI-IX and Fig. 2 show the speed sweep with 20 seeds per point. The parameters were tuned at 30 km/h only.
+
+\begin{table}[!t]
+\caption{Ping-pong rate (\%) versus speed (km/h).}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method} & \textbf{3} & \textbf{10} & \textbf{30} & \textbf{60} & \textbf{90} \\
+\midrule
+Fixed A3 & 8.81 & 15.96 & 16.69 & 14.73 & 11.83 \\
+Adaptive-TTT & 6.51 & 13.45 & 16.20 & 13.38 & 10.26 \\
+Adaptive-Hys & 6.15 & 13.46 & 16.67 & 15.72 & 13.91 \\
+Load-aware & 30.97 & 14.67 & 5.50 & 1.49 & 0.36 \\
+Fuzzy (FLDHDT) & 24.40 & 21.74 & 19.20 & 16.68 & 15.61 \\
+Q-learning HCP & 9.90 & 16.84 & 19.17 & 14.51 & 11.01 \\
+HATP-A3 & 9.89 & 9.58 & 5.73 & 3.97 & 2.83 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\begin{table}[!t]
+\caption{Handover-failure rate (\%) versus speed (km/h).}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method} & \textbf{3} & \textbf{10} & \textbf{30} & \textbf{60} & \textbf{90} \\
+\midrule
+Fixed A3 & 0.05 & 1.17 & 10.56 & 26.84 & 38.78 \\
+Adaptive-TTT & 0.46 & 6.02 & 17.56 & 34.32 & 43.94 \\
+Adaptive-Hys & 0.15 & 2.34 & 10.67 & 23.41 & 32.37 \\
+Load-aware & 0.67 & 13.35 & 36.91 & 53.30 & 62.34 \\
+Fuzzy (FLDHDT) & 0.60 & 3.79 & 11.31 & 17.36 & 19.90 \\
+Q-learning HCP & 0.42 & 5.46 & 17.52 & 33.92 & 42.45 \\
+HATP-A3 & 0.09 & 2.73 & 14.89 & 29.51 & 37.92 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\begin{table}[!t]
+\caption{Mean throughput (Mbit/s) versus speed (km/h).}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method} & \textbf{3} & \textbf{10} & \textbf{30} & \textbf{60} & \textbf{90} \\
+\midrule
+Fixed A3 & 44.08 & 43.52 & 41.13 & 37.23 & 33.36 \\
+Adaptive-TTT & 43.49 & 42.34 & 39.66 & 34.74 & 30.41 \\
+Adaptive-Hys & 43.52 & 42.96 & 41.10 & 37.76 & 34.46 \\
+Load-aware & 43.96 & 38.35 & 28.78 & 18.55 & 11.98 \\
+Fuzzy (FLDHDT) & 41.40 & 40.21 & 37.40 & 34.82 & 33.23 \\
+Q-learning HCP & 44.17 & 42.78 & 38.60 & 32.34 & 27.48 \\
+HATP-A3 & 44.50 & 43.22 & 39.49 & 34.89 & 31.12 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\begin{table}[!t]
+\caption{Composite cost J versus speed (km/h); lower is better.}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method} & \textbf{3} & \textbf{10} & \textbf{30} & \textbf{60} & \textbf{90} \\
+\midrule
+Fixed A3 & 0.81 & 2.98 & 10.26 & 25.16 & 40.10 \\
+Adaptive-TTT & 0.64 & 3.08 & 11.97 & 26.51 & 38.81 \\
+Adaptive-Hys & 0.60 & 2.57 & 10.27 & 24.68 & 39.04 \\
+Load-aware & 3.54 & 8.50 & 25.47 & 49.92 & 71.86 \\
+Fuzzy (FLDHDT) & 3.51 & 7.62 & 15.74 & 24.32 & 31.63 \\
+Q-learning HCP & 1.01 & 4.14 & 13.98 & 27.06 & 38.11 \\
+HATP-A3 & 1.14 & 3.08 & 10.53 & 24.19 & 35.86 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{figures/fig_speed_sweep.png}\caption{Speed sweep (mean over seeds; bands 95\% CI).}\end{figure}
+
+
+\emph{Fig. 2. Speed sweep at 200 cells/km². Shaded bands are 95\% confidence intervals.}
+
+Relative to fixed A3, the change in ping-pong rate with HATP-A3 is +12\% at 3 km/h, -40\% at 10 km/h, -66\% at 30 km/h, -73\% at 60 km/h, -76\% at 90 km/h. The reduction therefore grows with speed, and at 3 km/h the ping-pong rate of HATP-A3 is higher than that of fixed A3 (p \textless0.001). The handover-failure rate relative to fixed A3 changes by +59\%, +133\%, +41\%, +10\%, -2\% across the same speeds, and the throughput by +1.0\%, -0.7\%, -4.0\%, -6.3\%, -6.7\%. By composite cost J, the lowest-cost method at each speed is Adaptive-Hys at 3 km/h, Adaptive-Hys at 10 km/h, Fixed A3 at 30 km/h, HATP-A3 at 60 km/h, Fuzzy (FLDHDT) at 90 km/h. By ping-pong rate alone the lowest is Adaptive-Hys at 3, HATP-A3 at 10, Load-aware at 30, Load-aware at 60, Load-aware at 90; the load-aware method is lowest at the highest speeds only because it makes very few handovers and fails often.
+
+\subsection{Density sweep}
+\begin{table}[!t]
+\caption{Ping-pong rate (\%) versus cell density (cells/km²).}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{50} & \textbf{100} & \textbf{200} & \textbf{400} \\
+\midrule
+Fixed A3 & 20.68 & 19.24 & 16.69 & 14.15 \\
+Adaptive-TTT & 20.73 & 18.92 & 16.20 & 13.53 \\
+Adaptive-Hys & 20.64 & 19.21 & 16.67 & 14.10 \\
+Load-aware & 10.76 & 8.23 & 5.50 & 3.95 \\
+Fuzzy (FLDHDT) & 24.83 & 22.56 & 19.20 & 15.90 \\
+Q-learning HCP & 22.63 & 21.56 & 19.17 & 16.41 \\
+HATP-A3 & 7.17 & 6.54 & 5.73 & 4.88 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\begin{table}[!t]
+\caption{Handover-failure rate (\%) versus cell density.}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{50} & \textbf{100} & \textbf{200} & \textbf{400} \\
+\midrule
+Fixed A3 & 10.32 & 10.09 & 10.56 & 11.15 \\
+Adaptive-TTT & 17.10 & 16.84 & 17.56 & 18.66 \\
+Adaptive-Hys & 10.42 & 10.17 & 10.67 & 11.25 \\
+Load-aware & 29.52 & 32.18 & 36.91 & 41.02 \\
+Fuzzy (FLDHDT) & 11.22 & 11.00 & 11.31 & 11.99 \\
+Q-learning HCP & 18.28 & 16.97 & 17.52 & 18.32 \\
+HATP-A3 & 15.54 & 15.05 & 14.89 & 15.17 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\begin{table}[!t]
+\caption{Mean throughput (Mbit/s) versus cell density.}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{50} & \textbf{100} & \textbf{200} & \textbf{400} \\
+\midrule
+Fixed A3 & 29.04 & 36.95 & 41.13 & 41.70 \\
+Adaptive-TTT & 28.14 & 35.75 & 39.66 & 39.95 \\
+Adaptive-Hys & 29.03 & 36.94 & 41.10 & 41.67 \\
+Load-aware & 22.70 & 27.73 & 28.78 & 26.14 \\
+Fuzzy (FLDHDT) & 25.99 & 33.45 & 37.40 & 37.99 \\
+Q-learning HCP & 27.30 & 34.92 & 38.60 & 38.89 \\
+HATP-A3 & 27.79 & 35.43 & 39.49 & 40.16 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\begin{table}[!t]
+\caption{Composite cost J versus cell density; lower is better.}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{50} & \textbf{100} & \textbf{200} & \textbf{400} \\
+\midrule
+Fixed A3 & 10.14 & 10.09 & 10.26 & 10.86 \\
+Adaptive-TTT & 11.59 & 11.55 & 11.97 & 13.06 \\
+Adaptive-Hys & 10.14 & 10.08 & 10.27 & 10.86 \\
+Load-aware & 18.58 & 20.91 & 25.47 & 32.56 \\
+Fuzzy (FLDHDT) & 16.67 & 15.90 & 15.74 & 16.14 \\
+Q-learning HCP & 13.09 & 13.32 & 13.98 & 15.03 \\
+HATP-A3 & 10.33 & 10.23 & 10.53 & 11.33 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{figures/fig_density_sweep.png}\caption{Density sweep (mean over seeds; bands 95\% CI).}\end{figure}
+
+
+\emph{Fig. 3. Density sweep at 30 km/h. Shaded bands are 95\% confidence intervals.}
+
+Across densities HATP-A3 keeps the ping-pong rate between 4.9\% and 7.2\%, against 14.2\% to 20.7\% for fixed A3 (changes of -65\%, -66\%, -66\%, -66\% at 50, 100, 200, 400 cells/km²). Handover-failure rate relative to fixed A3 changes by +51\%, +49\%, +41\%, +36\%, and throughput by -4.3\%, -4.1\%, -4.0\%, -3.7\%. The lowest J at each density is Adaptive-Hys at 50, Adaptive-Hys at 100, Fixed A3 at 200, Fixed A3 at 400. The best throughput at each density is Fixed A3 at 50, Fixed A3 at 100, Fixed A3 at 200, Fixed A3 at 400. The ping-pong benefit is therefore stable across densities, and so is the cost in failures and throughput.
+
+\subsection{Where HATP-A3 does not win, and why}
+We list the cases in which HATP-A3 is not the best method, following the pre-stated rule that "best" must be shown by the results.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{Composite cost and throughput against a tuned fixed A3.} At the default point, J is 10.53 for HATP-A3 and 10.28 for fixed A3 (Holm p \textless0.001), and throughput is 4.1\% lower. A fixed Hys of 7 dB with TTT 0 ms already prevents many ping-pongs here, and the scenario penalises failures strongly in J. The history penalty can keep a UE on a degrading cell, which is consistent with the lower SINR and higher outage of HATP-A3; we did not isolate this mechanism with a dedicated experiment, so it is a plausible explanation, not a demonstrated one.
+\item
+  \textbf{Lowest ping-pong rate at some conditions.} The lowest ping-pong rate at 3 km/h is Adaptive-Hys (excluding the load-aware method), and HATP-A3 is +12\% relative to fixed A3 there. The scheme was tuned at 30 km/h; at 3 km/h returns to the previous cell may happen after the 5 s window has elapsed, which would be outside the penalty. We have not verified this.
+\item
+  \textbf{Failure rate.} The lowest handover-failure rate at each speed is obtained by Fixed A3 at 3, Fixed A3 at 10, Fixed A3 at 30, Fuzzy (FLDHDT) at 60, Fuzzy (FLDHDT) at 90. The fuzzy method pays with a higher RLF rate at the default speed.
+\item
+  \textbf{Composite cost across the sweeps.} HATP-A3 has the lowest J at 60 km/h and at none of the tested densities.
+\item
+  \textbf{Load-aware method.} Its low ping-pong rate is not a success: it hands over rarely and shows the highest RLF and HOF rates and the lowest throughput. Because the source paper is ambiguous on several points, our result should be read as the behaviour of this interpretation, not as evidence about the original method.
+\end{enumerate}
+
+\subsection{Robustness check: equal tuning budget, multi-speed tuning and fresh seeds}
+Two limitations of the first protocol were that HATP-A3 had more tuning evaluations than the baselines and that every method was tuned at one operating point. After the first test we therefore ran a second protocol (Protocol 2) with three changes. (i) Every tuned method (fixed A3, Adaptive-TTT, Adaptive-Hys, Load-aware, HATP-A3 and the variant below) received the same budget of 40 random-search evaluations. (ii) The development objective was the mean of J over three speeds (10, 30 and 60 km/h at 200 cells/km²), with development seeds 1-4 and 150 s runs. (iii) All Protocol 2 test runs used new seeds, 2001-2030 for the main test and 2001-2020 for the sweeps; the Protocol 1 test seeds were not reused. The fuzzy and Q-learning methods are unchanged, so no equal-budget claim is made for them (the Q-learning agent was not retrained). Protocol 2 adds a deep Q-network baseline (DQN HCP): a shared 7-64-64-24 network that selects a (Hys, TTT) pair every second from seven normalised features (serving RSRP, best-neighbour margin, speed, time since last handover, a previous-cell flag, margin trend and time since leaving the previous cell), with the same reward as the Q-learning agent. It was trained for 300 episodes on training seeds 101-400 at 10, 30 and 60 km/h in turn, with exploration decaying to 0.05, and the checkpoint with the best development cost was kept (dev J 13.54 on the same three-speed objective); its hyper-parameters were not tuned, so it is a reasonable but not an exhaustively tuned deep-RL baseline.
+
+We also tested one variant, HATP-F, that replaces the RSRP-based urgency guard (which was never active in Protocol 1) by an urgency derived from the filtered serving-cell SINR, in order to reduce handover failures. HATP-F was designed after we had seen the Protocol 1 failure rate, so it is an exploratory variant, and its parameters (including the SINR threshold) were tuned within the same 40-evaluation budget. The best development costs in Protocol 2 (mean J over the three speeds) were Fixed A3 13.50, Adaptive-TTT 14.08, Adaptive-Hys 12.99, Load-aware 28.56, HATP-A3 12.99, HATP-F 13.50.
+
+\begin{table}[!t]
+\caption{Protocol 2 main test, 200 cells/km², 30 km/h, 30 new seeds (mean ± 95\% CI).}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Method} & \textbf{PP rate (\%)} & \textbf{HO/UE-min} & \textbf{RLF/UE-min} & \textbf{HOF rate (\%)} & \textbf{Throughput (Mbit/s)} & \textbf{J} \\
+\midrule
+Fixed A3 & 16.1 ± 0.2 & 18.9 ± 0.2 & 0.00 ± 0.00 & 13.2 ± 0.3 & 40.2 ± 0.4 & 10.69 ± 0.17 \\
+Adaptive-TTT & 22.8 ± 0.2 & 33.1 ± 0.3 & 0.00 ± 0.00 & 2.9 ± 0.1 & 42.5 ± 0.3 & 12.82 ± 0.15 \\
+Adaptive-Hys & 19.7 ± 0.2 & 26.0 ± 0.2 & 0.00 ± 0.00 & 6.0 ± 0.2 & 41.6 ± 0.3 & 11.00 ± 0.15 \\
+Load-aware & 5.9 ± 0.2 & 3.7 ± 0.0 & 4.21 ± 0.08 & 36.7 ± 0.4 & 28.3 ± 0.4 & 25.91 ± 0.40 \\
+Fuzzy (FLDHDT) & 19.5 ± 0.2 & 16.8 ± 0.1 & 1.34 ± 0.04 & 11.4 ± 0.2 & 36.9 ± 0.4 & 15.99 ± 0.28 \\
+Q-learning HCP & 19.2 ± 0.8 & 18.3 ± 1.0 & 0.20 ± 0.03 & 17.8 ± 1.1 & 38.1 ± 0.4 & 14.17 ± 0.28 \\
+DQN HCP & 5.9 ± 0.2 & 9.9 ± 0.1 & 0.21 ± 0.01 & 34.8 ± 0.3 & 36.3 ± 0.4 & 13.18 ± 0.23 \\
+HATP-A3 w/o history & 20.6 ± 0.2 & 24.3 ± 0.2 & 0.00 ± 0.00 & 10.2 ± 0.2 & 40.5 ± 0.4 & 12.99 ± 0.16 \\
+HATP-A3 w/o trend & 5.3 ± 0.1 & 15.9 ± 0.1 & 0.07 ± 0.01 & 22.4 ± 0.3 & 37.5 ± 0.4 & 11.95 ± 0.20 \\
+HATP-F & 7.9 ± 0.1 & 16.1 ± 0.1 & 0.00 ± 0.00 & 20.8 ± 0.2 & 38.5 ± 0.4 & 11.40 ± 0.17 \\
+HATP-S & 5.0 ± 0.1 & 23.1 ± 0.2 & 0.03 ± 0.00 & 13.6 ± 0.1 & 39.0 ± 0.4 & 10.89 ± 0.14 \\
+HATP-A3 & 5.0 ± 0.1 & 20.6 ± 0.2 & 0.01 ± 0.00 & 15.5 ± 0.2 & 39.0 ± 0.4 & 10.73 ± 0.16 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+Table XIV gives the results. HATP-A3 has the lowest ping-pong rate of all methods: 5.0\% against 16.1\% for fixed A3 (-69\%, Holm p \textless0.001) and 5.3\% for the variant without the trend gate; the load-aware method reaches 5.9\% only by rarely handing over. The composite cost of HATP-A3 (10.73) is statistically indistinguishable from that of fixed A3 (10.69; Holm p 0.428) and lower than that of every other method (largest Holm p among them \textless0.001). The costs reported in Protocol 1 remain: the handover-failure rate is 15.5\% against 13.2\% for fixed A3 (+18\%, Holm p \textless0.001), and it is 2.9\% for Adaptive-TTT, which also has the highest throughput (42.5 Mbit/s against 39.0 for HATP-A3, which is -3.2\% relative to fixed A3). The failure-aware variant HATP-F did not help: its ping-pong rate is 7.9\%, its failure rate 20.8\% and its J 11.40, all not better than HATP-A3 (J: Holm p \textless0.001).
+
+The DQN baseline reaches a ping-pong rate of 5.9\% with only 9.9 handovers per UE-min, but its J (13.18) and throughput (36.3 Mbit/s) are worse than those of HATP-A3 (J: Holm p \textless0.001); it hands over about half as often as fixed A3, as the load-aware method does to an extreme degree. For the failure-aware variant we therefore did not achieve the aim of keeping the ping-pong reduction while removing the failure penalty, and we report the variant as a negative result.
+
+We also tested HATP-S, a speed-conditioned version of HATP-A3 with a separate parameter set for each of three speed classes (below 20 km/h, 20-60 km/h, above 60 km/h). Its 40 evaluations were split over the three classes (13, 13 and 14), each evaluated at 10, 30 and 60 km/h respectively, so its budget equals that of the other methods. At the default point HATP-S has a ping-pong rate of 5.0\% and a failure rate of 13.6\% (HATP-A3: 15.5\%), and its J is 10.89, which is higher than that of fixed A3 (10.69; Holm p \textless0.001) and than that of HATP-A3 (10.73; Holm p \textless0.001). In the speed sweep its J is lower than that of HATP-A3 at 3, 10, 60, 90 km/h and not lower at the others; the gain exceeds 5\% only at 3, 10 km/h. Speed-specific tuning therefore gives at most a small gain at some speeds and no composite-cost advantage at the default point, and we do not adopt it as the proposed method.
+
+In the Protocol 2 speed sweep (20 seeds per point) the lowest J is obtained by Adaptive-Hys at 3, HATP-S at 10, HATP-A3 at 30, DQN HCP at 60, Fuzzy (FLDHDT) at 90 km/h, the lowest ping-pong rate by DQN HCP at 3, DQN HCP at 10, HATP-S at 30, HATP-A3 at 60, HATP-A3 at 90 km/h, and the lowest handover-failure rate by Fixed A3 at 3, Fixed A3 at 10, Adaptive-TTT at 30, Adaptive-TTT at 60, Fuzzy (FLDHDT) at 90 km/h (load-aware excluded). HATP-A3 against fixed A3: ping-pong rate changes of +28\% at 3, -40\% at 10, -68\% at 30, -75\% at 60, -78\% at 90 km/h; J changes of +63.3\% (Holm p \textless0.001), +12.2\% (Holm p \textless0.001), -0.1\% (Holm p 0.869), -7.0\% (Holm p \textless0.001), -11.8\% (Holm p \textless0.001). In the density sweep the lowest J is obtained by Fixed A3 at 50, Fixed A3 at 100, HATP-A3 at 200, Adaptive-Hys at 400 cells/km², and HATP-A3 has the lowest ping-pong rate at 400 cells/km² (changes against fixed A3 of -68\%, -67\%, -68\%, -68\%). The benefit of HATP-A3 is concentrated in the ping-pong metric; on J and on failures other methods win at some speeds (see the winners listed above), including at 3 km/h and at high speed.
+
+\textbf{Conclusion of the robustness check.} Equalising the tuning budget and tuning over several speeds did not remove the ping-pong advantage of HATP-A3 and did not make it better than fixed A3 on the composite cost, which remains a tie at the default point. The failure and throughput penalty is also unchanged. The ranking of the baselines changed between protocols (the J of Adaptive-Hys and of the other baselines differs from Protocol 1), which shows that conclusions about baselines are sensitive to the tuning protocol.
+
+\subsection{Sensitivity analysis}
+To check that the result is not an artefact of one setting, we re-ran fixed A3, Adaptive-Hys and HATP-A3 with the Protocol 2 parameters, without re-tuning, while changing one setting at a time (10 new seeds, 3001-3010, 200 s). Changing the ping-pong window changes only the metric definition; the 5 s penalty window used inside HATP-A3 was left unchanged. Table XV gives the results.
+
+\begin{table*}[!t]
+\caption{Sensitivity (mean over 10 seeds; no re-tuning). PP = ping-pong rate (\%); J = composite cost.}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Setting} & \textbf{PP fixed A3} & \textbf{PP Adaptive-Hys} & \textbf{PP HATP-A3} & \textbf{J fixed A3} & \textbf{J Adaptive-Hys} & \textbf{J HATP-A3} \\
+\midrule
+Baseline (T\_PP 5 s, noise 2 dB, shadowing 7.82 dB, L3 a=0.5, 60 UEs, 30 km/h) & 15.9 & 19.4 & 5.1 & 10.58 & 10.81 & 10.85 \\
+Ping-pong window 1 s & 4.7 & 8.7 & 0.6 & 8.46 & 8.04 & 9.64 \\
+Ping-pong window 3 s & 13.4 & 17.5 & 3.2 & 10.11 & 10.32 & 10.38 \\
+Ping-pong window 10 s & 17.4 & 20.5 & 6.4 & 10.86 & 11.11 & 11.13 \\
+Measurement noise 1 dB & 14.9 & 18.2 & 5.0 & 10.13 & 9.88 & 10.46 \\
+Measurement noise 4 dB & 18.8 & 23.0 & 5.6 & 12.76 & 15.00 & 12.12 \\
+Shadowing std 6 dB & 13.5 & 19.0 & 6.0 & 4.75 & 6.14 & 4.85 \\
+Shadowing std 10 dB & 14.9 & 17.5 & 4.0 & 22.75 & 20.91 & 22.74 \\
+L3 filter coefficient 0.3 & 18.2 & 22.1 & 5.2 & 10.20 & 12.51 & 10.59 \\
+L3 filter coefficient 0.7 & 11.6 & 15.8 & 5.0 & 12.78 & 11.68 & 11.61 \\
+30 UEs & 16.1 & 19.7 & 5.1 & 10.38 & 10.83 & 10.46 \\
+120 UEs & 15.7 & 19.4 & 5.2 & 10.51 & 10.79 & 10.68 \\
+Mixed speeds (3-90 km/h, one speed per seed) & 11.9 & 11.9 & 5.8 & 16.41 & 15.64 & 15.26 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+
+HATP-A3 has the lowest ping-pong rate of the three methods in 13 of 13 settings. Its composite cost is lower than that of fixed A3 in 4 of 13 settings, and it is usually slightly higher (Table XV), so the absence of a composite-cost advantage over fixed A3 seen in Section VII-G also holds here. Differences in J between the three methods are small relative to the changes between settings. The settings with the largest effect on J for every method are the shadowing and measurement-noise levels, which change the failure rate. With only 10 seeds per setting, small differences in this table should not be over-interpreted.
+
+\subsection{Sensitivity to the composite-cost weights}
+The composite cost J = PP + 2·HOF + 5·RLF + 0.1·HO uses weights that we chose. Using the Protocol 2 main-test results (no new simulation), Table XVI recomputes J under other weightings of the four per-UE-minute rates (PP, HOF, RLF, HO), with the rank of HATP-A3 among the eight methods and the Holm-uncorrected paired Wilcoxon p-value of HATP-A3 against fixed A3.
+
+\begin{table*}[!t]
+\caption{Composite cost under alternative weights (PP, HOF, RLF, HO); lower is better.}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lccccccccccc}
+\toprule
+\textbf{Weights} & \textbf{Fixed A3} & \textbf{Adaptive-TTT} & \textbf{Adaptive-Hys} & \textbf{Load-aware} & \textbf{Fuzzy} & \textbf{Q-learn.} & \textbf{DQN} & \textbf{HATP-A3} & \textbf{Rank of HATP-A3} & \textbf{Best} & \textbf{p (HATP vs fixed)} \\
+\midrule
+Default (1,2,5,0.1) & 10.69 & 12.82 & 11.00 & 25.91 & 15.99 & 14.17 & 13.18 & 10.73 & 2 & Fixed A3 & 0.428 \\
+Ping-pong only (1,0,0,0) & 3.05 & 7.54 & 5.10 & 0.22 & 3.28 & 3.55 & 0.58 & 1.03 & 3 & Load-aware & <0.001 \\
+Equal failures (1,1,1,0.1) & 7.81 & 11.83 & 9.35 & 6.92 & 8.47 & 9.47 & 7.05 & 6.89 & 1 & HATP-A3 & <0.001 \\
+Failure-heavy (1,5,10,0.1) & 19.32 & 15.77 & 15.94 & 53.37 & 29.17 & 26.86 & 30.06 & 22.16 & 4 & Adaptive-TTT & <0.001 \\
+Signalling-heavy (1,2,5,0.5) & 18.26 & 26.05 & 21.38 & 27.38 & 22.73 & 21.47 & 17.13 & 18.97 & 3 & DQN HCP & <0.001 \\
+Ping-pong-heavy (3,1,2,0.1) & 13.91 & 26.91 & 19.56 & 11.57 & 16.37 & 16.77 & 8.43 & 8.96 & 2 & DQN HCP & <0.001 \\
+Handover count only (0,0,0,1) & 18.92 & 33.08 & 25.97 & 3.66 & 16.85 & 18.25 & 9.88 & 20.61 & 6 & Load-aware & <0.001 \\
+Failures only (0,1,5,0) & 2.88 & 0.99 & 1.65 & 23.20 & 8.86 & 4.91 & 6.33 & 3.84 & 4 & Adaptive-TTT & <0.001 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+
+HATP-A3 has the lowest cost under 1 of the 8 weightings and ranks between 1 and 6. Which method looks best depends on the weights: methods that hand over rarely win when only ping-pong or only the handover count is counted, short-TTT methods win when failures dominate, and the DQN agent wins under the signalling-heavy and ping-pong-heavy weightings. The composite cost therefore cannot support a general claim of superiority for any method, and we use it only as a summary; the full set of metrics is the primary evidence.
+
+\subsection{Computation time}
+The proposed scheme is lightweight in the sense that it needs O(W) operations per UE and decision, with W = 6 samples, and no training. Table XVII gives the measured time spent in the decision function in our vectorised NumPy implementation (single process, 60 UEs, 100 s of simulated time, best of three repetitions). The values depend on the hardware and on vectorisation and are not network-equipment figures; only the relative values are informative.
+
+\begin{table}[!t]
+\caption{Time per UE-decision (µs) and share of total simulation time.}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Method} & \textbf{µs per UE-decision} & \textbf{\% of simulation time} \\
+\midrule
+Fixed A3 & 0.14 & 0.7 \\
+Adaptive-TTT & 0.17 & 0.8 \\
+Adaptive-Hys & 0.22 & 1.1 \\
+Load-aware & 0.98 & 4.6 \\
+Fuzzy (FLDHDT) & 2.84 & 13.0 \\
+Q-learning HCP & 0.39 & 1.8 \\
+DQN HCP & 0.30 & 1.5 \\
+HATP-A3 & 1.86 & 8.2 \\
+HATP-S & 4.19 & 18.2 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+HATP-A3 needs 1.86 µs per UE-decision against 0.14 µs for fixed A3, about 13 times more, but in absolute terms this is small and comparable to the fuzzy method (2.84 µs). The speed-conditioned variant HATP-S evaluates three parameter sets and is correspondingly slower in this implementation (4.19 µs). The DQN and Q-learning agents are cheap at inference time; their cost is in training.
+
+\subsection{Check on a real drive-test log}
+All results above are from simulation. As a limited check on real measurements we replayed the public dataset "Cross-Layer UE-Base Station Dataset for Handover Analysis" (Zenodo record 19463551, version 0.1, CC BY 4.0), a drive-test log of about 12 minutes with two NR cells (PCI 1 and 4), through the same decision code. The network-side file gives, at roughly 0.5 s intervals, the serving cell, its RSRP, and when available the RSRP of one neighbour. We converted the RSRP index to dBm (index minus 156), built one RSRP series per cell, interpolated them to the 0.1 s step of the simulator where an observation lay within 2 s (otherwise a floor of -125 dBm was used), applied the same L3 filter, and split the log at the three gaps longer than 5 s. The replay is open loop: the logged serving cell does not change when a replayed method hands over, so the replay measures what each rule would decide on the recorded signals, not what would happen in a network. Methods use the Protocol 2 parameters without any re-tuning. Speed-dependent methods were not replayed because the log has no reliable speed input.
+
+\begin{table*}[!t]
+\caption{Open-loop replay of one real drive-test log (696 s). HO = handovers, PP = ping-pongs (return to the previous cell within 5 s), deficit = mean RSRP gap to the stronger cell, weak = share of time the serving cell is more than 3 dB weaker than the other cell (only when both cells are observed).}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Policy} & \textbf{HO} & \textbf{PP} & \textbf{Mean deficit (dB)} & \textbf{Weak (\%)} \\
+\midrule
+Logged network behaviour & 15 & 6 & - & - \\
+Fixed A3 (0 dB, 0 ms; hindsight reference) & 17 & 6 & 0.00 & 0.0 \\
+Fixed A3 (3 dB, 160 ms; typical, untuned) & 9 & 0 & 0.15 & 1.6 \\
+Fixed A3 (Protocol-2 tuned) & 9 & 0 & 0.46 & 7.2 \\
+HATP-A3 w/o history (Protocol-2 params) & 9 & 0 & 0.18 & 2.3 \\
+HATP-A3 (Protocol-2 params) & 9 & 0 & 0.18 & 2.3 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+
+The logged network behaviour contains 15 handovers within the segments, of which 6 are ping-pongs by our definition, so the problem is present in real data. Picking the strongest cell at every step (0 dB, 0 ms) gives 17 handovers and 6 ping-pongs. Every A3 setting with at least 3 dB hysteresis and a TTT removed all ping-pongs on this log, including HATP-A3, and all of them made 9 handovers. The history penalty never became active, because no ping-pong occurred to raise the per-UE score, so HATP-A3 and its variant without history are identical here. The three settings of the observation window and floor (stale=1.0s,floor=-125dBm, stale=2.0s,floor=-125dBm, stale=3.0s,floor=-140dBm) gave the same handover and ping-pong counts for every replayed method; only the RSRP-deficit figures varied. The Protocol 2 tuned fixed A3 has a larger deficit than the others (0.46 dB), which is consistent with its large hysteresis being tuned for the simulator and not for this log.
+
+This log is too short and has too few cells to separate the methods: it supports the existence of ping-pong in real measurements and shows that a standard A3 with moderate hysteresis already suppresses it on this trace, but it provides no evidence that HATP-A3 is better than a plain A3 in practice. A larger multi-cell log is analysed in Section VII-L.
+
+\subsection{Replay of a dense multi-cell real drive-test log}
+To obtain a larger real-data check than the two-cell log of Section VII-K, we replayed the passive LTE scanner data of the Vienna 4G/5G Drive-Test Dataset (Wiedner et al., Scientific Data, 2026; Zenodo DOI 10.5281/zenodo.21372657, CC BY 4.0). The scanner records several cells per time stamp (about every 500 ms) with GPS positions. For each operator we used its most frequent LTE channel (so that all candidate cells are intra-frequency), split the data into continuous drive segments at gaps longer than 5 s, and kept segments of at least 60 s with at least two cells, which gave 163 segments and 24.6 hours of driving. The measurements come from one operator for 98\% of the time, so the data effectively represent one operator and one channel. Up to 40 most frequently observed cells were kept per segment; interpolation, floor (-125 dBm), L3 filter and open-loop rule are those of Section VII-K; the serving cell at the start is the strongest cell; the speed needed by Adaptive-Hys comes from GPS. The Protocol 2 parameters were used without re-tuning. Fuzzy, Q-learning and DQN were not replayed (they need quantities, such as SINR, that the scanner log does not provide in the form our simulator uses). The scanner network is a macro-cell LTE network, not a dense small-cell deployment, and the log has no handover-failure information, so only handovers, ping-pongs and the RSRP gap to the strongest cell can be assessed.
+
+\begin{table}[!t]
+\caption{Open-loop replay of the Vienna LTE scanner log (163 segments, 24.6 h). Totals over segments; deficit and weak are means over segments (deficit = mean RSRP gap to the strongest cell in dB; weak = \% of time more than 3 dB below it).}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Policy} & \textbf{HO} & \textbf{PP} & \textbf{PP rate (\%)} & \textbf{HO per min} & \textbf{Deficit (dB)} & \textbf{Weak (\%)} \\
+\midrule
+Fixed A3 0 dB / 0 ms (reference) & 3524 & 779 & 22.1 & 2.39 & 0.00 & 0.0 \\
+Fixed A3 3 dB / 160 ms (untuned) & 2022 & 82 & 4.1 & 1.37 & 0.13 & 0.8 \\
+Fixed A3 (Protocol-2 tuned) & 1439 & 15 & 1.0 & 0.97 & 0.59 & 9.4 \\
+Adaptive-Hys (Protocol-2 tuned) & 1464 & 29 & 2.0 & 0.99 & 0.79 & 11.4 \\
+HATP-A3 w/o history & 1812 & 47 & 2.6 & 1.23 & 0.22 & 2.8 \\
+HATP-A3 & 1802 & 34 & 1.9 & 1.22 & 0.22 & 2.8 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+Ping-pong is common in the real log: picking the strongest cell at every step gives 22.1\% ping-pongs. Against the untuned standard A3 (3 dB, 160 ms), HATP-A3 has -59\% ping-pongs and -11\% handovers (Holm p \textless0.001 and \textless0.001, paired Wilcoxon over segments, five comparisons per metric), at a larger RSRP gap (0.22 against 0.13 dB). The history penalty contributes: without it HATP-A3 has 47 ping-pongs instead of 34 (-28\%, Holm p 0.006) at about the same number of handovers. The fixed A3 tuned in the simulator (large hysteresis, no TTT) has fewer ping-pongs (15) and fewer handovers than HATP-A3 (Holm p 0.002), but a much larger RSRP gap (0.59 dB) and spends 9.4\% of the time more than 3 dB below the strongest cell, against 2.8\% for HATP-A3. The tuned Adaptive-Hys is not significantly different from HATP-A3 in ping-pongs (Holm p 0.297) and has fewer handovers but a larger gap (0.79 dB).
+
+These results are consistent with the simulation in one respect and not in another. As in the simulation, the history penalty lowers ping-pong at an unchanged handover count and HATP-A3 is clearly better than the untuned A3 on ping-pong. Unlike in the simulation, HATP-A3 is not the best ping-pong suppressor: a large fixed hysteresis does better on ping-pong and handover count on this macro-cell log, at the price of staying on weaker cells. The comparison therefore shows a trade-off between ping-pong and signal quality, not a dominance of one method, and a fixed A3 re-tuned on this log could behave differently from the simulator-tuned one used here.
+
+\subsection{Equal-failure tuning: ping-pong at a fixed failure budget (Protocol 3)}
+The results above show that the composite cost J, with its fixed weights, hides the real trade-off: HATP-A3 lowers ping-pong but raises handover failures, so whether it is "better" depends on the weights (Section VII-I). After Protocols 1 and 2 we therefore ran a third protocol that asks a narrower question: for a given reliability budget, which method has the least ping-pong? Every tuned method (fixed A3, Adaptive-TTT, Adaptive-Hys, Load-aware and HATP-A3) received the same 40 random-search configurations as in Protocol 2, evaluated on the same three-speed development objective (10, 30 and 60 km/h; development seeds 1-4). Each method then chose the configuration with the lowest development ping-pong rate subject to a handover-failure rate not above 15.3\% and an RLF rate not above 0.02 per UE-min, which are the development values of the Protocol 2 J-tuned fixed A3 plus a 0.01 tolerance on RLF. The number of the 40 configurations that met both limits was 5 for fixed A3, 1 for Adaptive-TTT, 6 for Adaptive-Hys and 4 for HATP-A3; none met them for Load-aware, so its least-violating configuration is reported and it is not a constrained result. Test seeds 4001-4030 are new, and no earlier test seed was reused. The two additional operating points of Table XXI (HOF budgets of 10\% and 12\%) were chosen after viewing the development Pareto table (Fig. 4), not the test results, so they are post-hoc operating points and are labelled as such. For fixed A3 and Adaptive-Hys the two budgets select the same configurations, and for HATP-A3 the 12\% budget selects the same configuration as the constrained search of Table XX, so those rows repeat earlier results and are not independent replications.
+
+\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{figures/fig_p3_pareto.png}\caption{Development-set trade-off between ping-pong and handover-failure rates for the 40 random-search configurations of each tuned method (points) and their Pareto fronts (lines). Dotted line: the Protocol 2 fixed-A3 reference failure rate.}\end{figure}
+
+
+\begin{table*}[!t]
+\caption{Protocol 3 test, equal-failure tuning, 200 cells/km², seeds 4001-4030, 300 s (means over seeds; first five columns pooled over the three speeds; last three columns: ping-pong rate at each speed).}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Method} & \textbf{PP (\%)} & \textbf{HOF (\%)} & \textbf{RLF/UE-min} & \textbf{Thr (Mbit/s)} & \textbf{J} & \textbf{PP @10} & \textbf{PP @30} & \textbf{PP @60} \\
+\midrule
+Fixed A3 & 14.7 & 15.0 & 0.002 & 39.9 & 13.09 & 14.4 & 16.0 & 13.8 \\
+Adaptive-Hys & 14.7 & 12.6 & 0.002 & 40.3 & 12.66 & 6.9 & 19.6 & 17.6 \\
+Adaptive-TTT & 34.8 & 2.9 & 0.003 & 42.4 & 26.16 & 37.7 & 33.5 & 33.2 \\
+Load-aware & 9.7 & 33.3 & 4.742 & 28.4 & 28.47 & 21.4 & 6.1 & 1.7 \\
+Q-learning HCP & 16.8 & 19.1 & 0.291 & 37.6 & 15.14 & 16.5 & 18.9 & 14.9 \\
+Fuzzy (FLDHDT) & 19.3 & 11.0 & 1.205 & 37.1 & 16.12 & 21.5 & 19.6 & 16.8 \\
+HATP-A3 & 15.6 & 9.9 & 0.014 & 40.4 & 14.83 & 19.4 & 15.1 & 12.4 \\
+HATP-A3 w/o history & 25.8 & 7.9 & 0.013 & 41.1 & 17.87 & 29.9 & 25.5 & 22.1 \\
+HATP-A3 w/o trend & 15.5 & 14.8 & 0.086 & 38.9 & 14.87 & 18.9 & 15.4 & 12.2 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+
+Table XX gives the result, and it is mixed. Against fixed A3 under the same failure constraint, HATP-A3 does not reduce ping-pong overall: 15.6\% against 14.7\% pooled over speeds (difference +0.89 points, 95\% CI +0.76 to +1.02, Holm p \textless0.001). The speeds differ: HATP-A3 has the lower ping-pong rate at 30 and 60 km/h (15.1\% vs 16.0\% and 12.4\% vs 13.8\%) but the higher one at 10 km/h (19.4\% vs 14.4\%). It has the lower handover-failure rate (9.9\% vs 15.0\%, Holm p \textless0.001) and higher throughput (+0.52 Mbit/s, Holm p \textless0.001), but a higher RLF rate (0.014 vs 0.002 per UE-min, Holm p \textless0.001) and a higher composite cost (J 14.83 vs 13.09, Holm p \textless0.001). The history penalty is still the effective component: removing it raises the pooled ping-pong rate from 15.6\% to 25.8\%. The best Adaptive-Hys configuration reaches 14.7\% ping-pong at 12.6\% HOF, which is as good as or better than HATP-A3 on ping-pong at this failure level. Under this criterion we therefore cannot claim that HATP-A3 dominates the baselines at the Protocol 2 failure level.
+
+\begin{table}[!t]
+\caption{Low-failure operating points (post-hoc budgets chosen on development data), test seeds 4001-4030, means pooled over 10, 30 and 60 km/h.}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Dev HOF budget} & \textbf{Method} & \textbf{PP (\%)} & \textbf{HOF (\%)} & \textbf{RLF/UE-min} & \textbf{Thr (Mbit/s)} & \textbf{J} \\
+\midrule
+10\% & Fixed A3 & 23.0 & 4.7 & 0.001 & 42.4 & 14.60 \\
+10\% & Adaptive-Hys & 21.6 & 8.1 & 0.013 & 40.7 & 16.53 \\
+10\% & HATP-A3 & 17.0 & 9.5 & 0.014 & 40.6 & 15.13 \\
+10\% & HATP-A3 w/o history & 25.8 & 7.9 & 0.013 & 41.1 & 17.85 \\
+12\% & Fixed A3 & 23.0 & 4.7 & 0.001 & 42.4 & 14.60 \\
+12\% & Adaptive-Hys & 21.6 & 8.1 & 0.013 & 40.7 & 16.53 \\
+12\% & HATP-A3 & 15.6 & 9.9 & 0.014 & 40.4 & 14.83 \\
+12\% & HATP-A3 w/o history & 25.8 & 7.9 & 0.013 & 41.1 & 17.87 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+When the failure budget is tightened (Table XXI), HATP-A3 has clearly less ping-pong than fixed A3 (17.0\% vs 23.0\% at the 10\% budget, difference -6.00 points, 95\% CI -6.08 to -5.93, Holm p \textless0.001; 15.6\% vs 23.0\% at 12\%). The comparison is not clean, however. With a random search of only 40 configurations, the best fixed-A3 configuration meeting the same budget had a much lower failure rate (4.7\% against 9.5\% for HATP-A3) and RLF rate (0.001 against 0.014), so fixed A3 was not using the whole budget, and it has higher throughput and lower J. The development Pareto table (Fig. 4) shows the same pattern: at budgets up to 12\% the lowest development ping-pong rate is 16.0\% for HATP-A3 against 22.7\% for fixed A3 and 21.6\% for Adaptive-Hys, while at the 15.35\% budget fixed A3 is better (14.8\% vs 16.0\%). A denser or local search around the fixed-A3 parameters could close part of this gap, which we did not test.
+
+The honest reading of Protocol 3 is that HATP-A3 offers a different trade-off and not a dominating one. It gives a lower ping-pong rate than fixed A3 and Adaptive-Hys when handover failures must be kept low (budgets of 10-12\% in this simulator) and at speeds of 30 km/h and above, but not at 10 km/h and not when a failure rate above about 15\% is acceptable, where a well-tuned fixed A3 or Adaptive-Hys is as good or better.
+
+\subsection{Failure-aware margin relief (HATP-R) and an exhaustive fixed-A3 search (Protocol 4)}
+Protocol 3 left two open questions. First, the fixed A3 had been tuned by a 40-evaluation random search, which could leave it under-tuned, because two parameters can be searched densely. Second, the extra handover failures of HATP-A3 could be reduced. We addressed both in a fourth protocol; the design was fixed before any Protocol 4 test run, and its test seeds (5001-5030) are new.
+
+\textbf{Exhaustive fixed-A3 search.} Fixed A3 was evaluated on the whole development grid of 13 hysteresis values (0-12 dB in 1 dB steps) times 11 TTT values, 143 configurations on the same three-speed development scenarios. This gives the baseline more evaluations than any other method.
+
+\textbf{HATP-R.} HATP-A3 reduces the penalty when the serving link is weak, but the HATP-F variant of Section VII-G left the base margin unchanged, so a UE on a failing link still needed \(\mathrm{Hys}_0\) dB of advantage. HATP-R adds one rule to HATP-A3: the urgency u in {[}0, 1{]} is computed from the filtered serving SINR, u = clip((\(S_{\mathrm{hi}}\) - \(\mathrm{SINR}_s\))/10, 0, 1), and the base margin is lowered with it, \(\mathrm{Hys}_{\mathrm{base}}\) = \(\mathrm{Hys}_0\) - u (\(\mathrm{Hys}_0\) - \(\mathrm{Hys}_{\min}\)), before the history penalty (which is still multiplied by 1 - u) is added. The trend gate and the short TTT under urgency are as in HATP-A3. HATP-R has two additional parameters (\(S_{\mathrm{hi}}\) and \(\mathrm{Hys}_{\min}\), the latter a non-negative value below \(\mathrm{Hys}_0\)) and the same O(W) cost per UE; it can be signalled with the same offset-type quantities as HATP-A3, and its lower base margin is within the normal hysteresis range. HATP-R was designed after we had seen the Protocol 2 and 3 failure rates, so it is a post-hoc variant; it received the same 40 random configurations (new random draws for \(S_{\mathrm{hi}}\) and \(\mathrm{Hys}_{\min}\)) and the same selection rule as the other methods.
+
+Selection followed Protocol 3: for each method the configuration with the lowest development ping-pong rate whose handover-failure rate was at most the budget and whose RLF rate was at most 0.02 per UE-min. Two budgets were declared before the Protocol 4 tests, the Protocol 3 value of 15.35\% and a tighter 10\%. The number of feasible configurations was, at the 15.35\% budget, 24 for fixed A3, 4 for HATP-A3 and 21 for HATP-R. The selected HATP-R configuration at 15.35\% was hys0=2.0, kappa=10.0, hmax=8.0, tau=15.0, H=2, delta=1.0, c=4.0, ttt\_lo=40, ttt\_hi=256, th\_hi=-94.0, sinr\_hi=0.0, hys\_min=0.0, and the selected fixed A3 was hys=7.0, ttt=0.
+
+\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{figures/fig_p4_pareto.png}\caption{Development-set trade-off between ping-pong and handover-failure rates for fixed A3 (143 configurations), Adaptive-Hys, HATP-A3 and HATP-R (40 configurations each) and their Pareto fronts. Dotted line: failure reference.}\end{figure}
+
+
+\begin{table*}[!t]
+\caption{Protocol 4 test, seeds 5001-5030, 200 cells/km², 300 s (means over seeds; columns 3-7 pooled over 10, 30 and 60 km/h; last three columns: ping-pong rate at each speed).}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llcccccccc}
+\toprule
+\textbf{Dev HOF budget} & \textbf{Method} & \textbf{PP (\%)} & \textbf{HOF (\%)} & \textbf{RLF/UE-min} & \textbf{Thr (Mbit/s)} & \textbf{J} & \textbf{PP @10} & \textbf{PP @30} & \textbf{PP @60} \\
+\midrule
+15.35\% & Fixed A3 & 15.7 & 12.9 & 0.002 & 40.3 & 12.97 & 15.5 & 16.9 & 14.8 \\
+15.35\% & Adaptive-Hys & 14.8 & 12.8 & 0.003 & 40.3 & 12.72 & 7.1 & 19.5 & 17.7 \\
+15.35\% & HATP-A3 & 15.6 & 9.9 & 0.015 & 40.4 & 14.86 & 19.2 & 15.1 & 12.4 \\
+15.35\% & HATP-R & 12.4 & 10.4 & 0.014 & 40.2 & 14.09 & 15.1 & 12.3 & 9.9 \\
+10\% & Fixed A3 & 18.0 & 9.4 & 0.002 & 41.1 & 12.97 & 18.5 & 18.6 & 16.8 \\
+10\% & Adaptive-Hys & 21.6 & 8.2 & 0.014 & 40.7 & 16.60 & 15.4 & 25.4 & 23.9 \\
+10\% & HATP-A3 & 17.0 & 9.6 & 0.015 & 40.6 & 15.16 & 20.7 & 16.5 & 13.6 \\
+10\% & HATP-R & 15.8 & 8.6 & 0.014 & 40.5 & 15.32 & 19.3 & 15.5 & 12.7 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+
+At the 15.35\% budget (Table XXII), HATP-R has the lowest ping-pong rate pooled over speeds: 12.4\% against 15.7\% for the exhaustively tuned fixed A3 (difference -3.33 points, 95\% CI -3.44 to -3.21, Holm p \textless0.001), 14.8\% for Adaptive-Hys (Holm p \textless0.001) and 15.6\% for HATP-A3. Its handover-failure rate is also lower than that of fixed A3 (10.4\% vs 12.9\%, Holm p \textless0.001). The costs remain: its RLF rate is higher (0.014 vs 0.002 per UE-min, Holm p \textless0.001; still within the limit used in tuning), throughput is 0.13 Mbit/s lower (Holm p \textless0.001), and the composite cost is higher (J 14.09 vs 12.97, Holm p \textless0.001). The ranking depends on speed: at 30 and 60 km/h HATP-R has the lowest ping-pong rate (12.3\% and 9.9\%), but at 10 km/h Adaptive-Hys is far better (7.1\% vs 15.1\%), at a handover-failure rate of 14.4\% against 0.8\%.
+
+At the 10\% budget the margin is smaller: 15.8\% for HATP-R against 18.0\% for fixed A3 (difference -2.15 points, 95\% CI -2.28 to -2.02, Holm p \textless0.001), with HOF 8.6\% vs 9.4\% and J 15.32 vs 12.97. The development Pareto table (Fig. 5) agrees: at the 10\% budget the lowest development ping-pong is 16.6\% for HATP-R, 17.7\% for fixed A3 and 17.8\% for HATP-A3, so the earlier low-budget advantage of HATP-A3 over fixed A3 (Table XXI) mostly disappears once fixed A3 is searched exhaustively; the larger gain comes from the margin relief.
+
+Protocol 4 therefore supports a stronger but still qualified claim: with the history penalty and the failure-aware margin relief, a ping-pong rate about one fifth lower than that of an exhaustively tuned fixed A3 is obtained at a lower handover-failure rate, at 30 km/h and above, in this simulator. It does not remove the higher RLF rate, the lower throughput and the higher composite cost, and it does not hold at 10 km/h. Because HATP-R was designed after viewing earlier results and has the most parameters of the compared methods, the result should be confirmed in other simulators or field data before it is treated as general.
+
+\subsection{Confirmation with frozen configurations on unseen conditions (Protocol 5)}
+Because HATP-R was designed after earlier results, we tested it on conditions that were not used in any tuning or design step. The four configurations selected in Protocol 4 at the 15.35\% budget were frozen (no retuning) and run on new seeds 6001-6030, 30 km/h, 300 s, in four scenarios: random-waypoint mobility (speed uniform in 0.5-1.5 times the mean, no pauses) and a Manhattan grid (100 m blocks, a left or right turn with probability 0.5 at each junction), both at 200 cells/km², and Gauss-Markov mobility at 100 and 400 cells/km². These conditions were decided before the run and no other conditions were tried.
+
+\begin{table}[!t]
+\caption{Protocol 5: frozen Protocol 4 configurations on unseen conditions (30 seeds, 30 km/h; means).}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Scenario} & \textbf{Method} & \textbf{PP (\%)} & \textbf{HOF (\%)} & \textbf{RLF/UE-min} & \textbf{Thr (Mbit/s)} & \textbf{J} \\
+\midrule
+GM 100/km2 & Fixed A3 & 19.1 & 10.4 & 0.000 & 36.8 & 10.19 \\
+GM 100/km2 & Adaptive-Hys & 21.4 & 5.6 & 0.000 & 37.6 & 10.73 \\
+GM 100/km2 & HATP-A3 & 16.3 & 8.1 & 0.001 & 36.8 & 12.45 \\
+GM 100/km2 & HATP-R & 13.5 & 8.7 & 0.001 & 36.6 & 11.79 \\
+GM 400/km2 & Fixed A3 & 14.3 & 11.3 & 0.000 & 41.3 & 11.01 \\
+GM 400/km2 & Adaptive-Hys & 17.2 & 6.1 & 0.000 & 42.5 & 11.15 \\
+GM 400/km2 & HATP-A3 & 13.7 & 8.5 & 0.005 & 41.5 & 13.22 \\
+GM 400/km2 & HATP-R & 11.0 & 9.0 & 0.004 & 41.3 & 12.48 \\
+Random waypoint & Fixed A3 & 16.8 & 11.2 & 0.000 & 39.0 & 10.56 \\
+Random waypoint & Adaptive-Hys & 18.7 & 8.0 & 0.001 & 39.4 & 10.96 \\
+Random waypoint & HATP-A3 & 15.1 & 8.4 & 0.004 & 39.1 & 12.73 \\
+Random waypoint & HATP-R & 12.3 & 9.0 & 0.004 & 38.9 & 12.03 \\
+Manhattan grid & Fixed A3 & 16.8 & 10.4 & 0.000 & 40.5 & 10.36 \\
+Manhattan grid & Adaptive-Hys & 19.6 & 5.3 & 0.000 & 41.5 & 10.75 \\
+Manhattan grid & HATP-A3 & 15.0 & 8.0 & 0.002 & 40.6 & 12.58 \\
+Manhattan grid & HATP-R & 12.2 & 8.5 & 0.001 & 40.3 & 11.89 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+HATP-R has the lowest ping-pong rate in all four scenarios (Table XXIII). Its difference to fixed A3 ranges from -5.6 to -3.3 points (all Holm-adjusted p \textless0.001 or smaller; for example -4.49 points, 95\% CI -4.71 to -4.26, under random waypoint), and its difference to HATP-A3 from -2.8 to -2.7 points. Its handover-failure rate is 8.5-9.0\%, below that of fixed A3 (10.4-11.3\%) but above that of Adaptive-Hys. The composite cost J is again higher than that of fixed A3 and Adaptive-Hys in every scenario, because HATP-R makes more handovers, so the cost reported in Sections VII-B and VII-N is not an artefact of the scenario. RLFs are zero at 30 km/h in these scenarios, so the RLF cost seen at 60 km/h was not tested here. Throughput differs by less than 1 Mbit/s between methods. The frozen-configuration result supports the claim that the ping-pong gain of HATP-R is not specific to the Gauss-Markov model or to the 200 cells/km² density used for tuning, but it comes from the same simulator, so it is not independent confirmation.
+
+\subsection{Discussion}
+The results support a limited claim: a decaying, cell-pair-specific history penalty is an effective and cheap ping-pong suppressor, and trend-gated TTT mainly limits the failures that a larger margin would otherwise cause. They do not support the claim that the scheme is better overall than a well-tuned fixed A3 in this simulator, and the equal-failure protocol (Section VII-M) confirms this: at a failure level of about 15\% a tuned fixed A3 or Adaptive-Hys is as good on ping-pong, while HATP-A3 is better only when the failure budget is tight or at 30 km/h and above. The failure-aware variant HATP-R (Section VII-N) lowers ping-pong further, by about one fifth against an exhaustively tuned fixed A3 at 30 km/h and above and at a lower handover-failure rate, but it too has more RLFs, lower throughput and a higher composite cost, and it was designed post hoc. The practical value of HATP-A3 therefore lies in cases where ping-pong specifically is costly (for example signalling-sensitive or delay-sensitive services) and where a modest rise in handover failures can be tolerated, or where operating conditions vary so that a single fixed pair is a poor choice. In Protocol 1 all methods use parameters tuned at one operating point, so the sweeps also measure how well each tuning generalises (Protocol 2 in Section VII-G tunes over three speeds); per-scenario tuning of any method, including the baselines, was not studied. We also note that the tuned history parameters are large (κ and \(\mathrm{Hys}_{\max}\) in Table III), so the penalty behaves as a strong lock-out of the previous cell for a few seconds; whether such a lock-out is acceptable depends on the geometry and the service.
+
+\section{Limitations}
+\begin{itemize}
+\item
+  \textbf{Real data.} The real-measurement checks (Sections VII-K and VII-L) are open-loop replays of recorded RSRP: the first log is short and has two cells, the second is a macro-cell LTE scanner log dominated by one operator. Neither contains handover failures or user throughput, and neither is a dense small-cell network, so the evidence for HATP-A3 in ultra-dense networks remains simulation-based.
+\item
+  \textbf{Simulation realism.} The channel has no fast fading, no line-of-sight/non-line-of-sight transitions and no building geometry; interference uses a fixed activity factor; throughput is a Shannon-based proxy; the 100 ms step limits TTT resolution to 100 ms. Absolute numbers should not be compared with field measurements.
+\item
+  \textbf{Mobility models.} The tuning and main tests used Gauss-Markov mobility (60 UEs; 30 and 120 UEs only in the sensitivity check). Random-waypoint and Manhattan-grid mobility were tested only for the frozen Protocol 4 configurations at 30 km/h (Section VII-O); heterogeneous speed mixes, other speeds and other UE counts were not tested for those models.
+\item
+  \textbf{Failure model.} HOF and RLF thresholds and the signalling counts are modelling assumptions fixed before the comparison, chosen so that failures occur at moderate rates; other choices could change the ranking of methods, especially for failure-related metrics.
+\item
+  \textbf{Baseline fidelity.} Baselines are re-implementations. The fuzzy method lacks a specified output membership shape; the load-aware method is an interpretation of an ambiguous description; Adaptive-TTT and Adaptive-Hys are representative speed-class rules whose class values are ours; Q-learning is a generic tabular agent. Results for these baselines describe our implementations. A deep Q-network baseline was added only in Protocol 2 and was not hyper-parameter tuned; no prediction-based baseline was included.
+\item
+  \textbf{Tuning.} Protocol 1 tuned at one point (200 cells/km², 30 km/h) with unequal budgets; Protocol 2 (Section VII-G) equalised the budget at 40 evaluations and tuned over three speeds, but still at one density, with a cost J whose weights are a modelling choice. The Q-learning agent was trained on only 30 episodes at one speed and not retrained, and the DQN agent was trained once with default hyper-parameters. Protocol 4 (Section VII-N) searched fixed A3 exhaustively (143 configurations) but gave Adaptive-Hys, HATP-A3 and HATP-R 40 random configurations each; HATP-R was designed after the earlier results and has the most parameters. Protocol 3 (Section VII-M) used the same 40-configuration random search, which samples the ten-parameter HATP-A3 space sparsely and the two-parameter fixed-A3 space densely, and its low-failure operating points were chosen after viewing development results. Per-density tuning, other cost weights and larger training budgets were not studied.
+\item
+  \textbf{Inactive component.} The RSRP-based urgency guard was never active in Protocol 1, and the SINR-based variant (HATP-F) did not improve results, so a failure-aware component is still missing.
+\item
+  \textbf{Unverified mechanisms.} The explanations offered for the failure and throughput costs and for the 3 km/h result are plausible hypotheses consistent with the data; no experiment isolates them.
+\item
+  \textbf{Runtime figures.} Decision times (Section VII-J) come from a vectorised NumPy implementation on one machine and are not equipment figures.
+\item
+  \textbf{Standards realism.} The tuned maximum penalty exceeds the usual hysteresis range and is realisable only as a cell-individual-offset-type quantity; no protocol-level implementation was built.
+\item
+  \textbf{Reference base.} The related-work review is limited to 40 verified open-access 2020-2026 works in Scopus-indexed venues; other relevant works (including non-open-access journals and conference papers) were not reviewed, so the novelty claim is limited to our search.
+\end{itemize}
+
+\section{Conclusion}
+This paper proposed HATP-A3, a lightweight, A3-based ping-pong mitigation scheme with a decaying cell-pair-specific history penalty and a trend-gated time-to-trigger, and evaluated it against six baselines and three ablations in simulation with a paired, seeded and statistically tested protocol, followed by a second protocol with equal tuning budgets, a deep Q-network baseline, sensitivity checks and real drive-test replays. At 30 km/h and 200 cells/km², it reduced the ping-pong rate from 17.0\% to 5.6\% relative to a tuned fixed A3 at an unchanged handover count, at the price of a handover-failure rate of 15.0\% against 10.4\% and 4.1\% lower throughput. The history penalty is the effective component; the trend gate limits failures; a robustness check with equal tuning budgets and new seeds (Section VII-G) confirmed the ping-pong reduction but not a composite-cost advantage, and a failure-aware variant did not help. A third protocol (Section VII-M) that tuned every method for the lowest ping-pong under the same failure limits found no overall ping-pong advantage at a 15\% failure level but a clear one at tighter failure budgets, so the scheme is best described as a different point on the ping-pong and failure trade-off. A fourth protocol (Section VII-N) with an exhaustive fixed-A3 search and a failure-aware margin relief (HATP-R) gave a ping-pong rate about one fifth lower than that of fixed A3 at 30 km/h and above and at a lower handover-failure rate, at the cost of more radio-link failures, lower throughput, a higher composite cost and a worse result at 10 km/h; this variant was designed post hoc and needs confirmation in other simulators or field data. Relative to fixed A3, the ping-pong reduction holds across densities and from 10 km/h upward, but the scheme has the lowest composite reliability cost only at 60 km/h in the speed sweep and at none of the tested densities in the density sweep. On a real LTE scanner log (Section VII-L) HATP-A3 had 59\% fewer ping-pongs than an untuned A3, but a large fixed hysteresis gave fewer ping-pongs still at the cost of weaker serving cells, so the benefit is a trade-off and not a dominance. Future work should add other mobility models and richer channels, test per-scenario tuning and learned parameter selection on top of the history penalty, quantify the proposed explanations for the failure cost, and examine protocol-level realisation with cell-individual offsets.
+
+\section*{Acknowledgment}
+[AI-USE DISCLOSURE: PLACEHOLDER. IEEE Access requires AI-generated text to be disclosed here and the AI system to be cited; complete according to what the authors actually used.]
+
+\section*{Data and Code Availability}
+The simulator, tuning logs, test results and figure scripts are at https://github.com/kapopat1980/hatp-a3-pingpong and are archived on Zenodo (doi: 10.5281/zenodo.24629532). The real-data replays use the Utah dataset (S. M. A. Nawazish, D. Maas and J. Van der Merwe, ``Cross-Layer UE-Base Station Dataset for Handover Analysis,'' version 0.1, Zenodo, 2026, doi: 10.5281/zenodo.19463551, CC BY 4.0) and the Vienna 4G/5G Drive-Test Dataset (Wiedner et al., Scientific Data, 2026, doi: 10.1038/s41597-026-08259-z; data: Zenodo doi: 10.5281/zenodo.21372657, CC BY 4.0).
+
+\section*{Author Contributions (CRediT)}
+Kalpesh Popat: conceptualization, methodology, software, validation, formal analysis, investigation, data curation, visualization, writing (original draft, review and editing), supervision, project administration. Divyakant Meva: validation, resources, writing (review and editing).
+
+\section*{Competing Interests}
+The authors declare no competing interests.
+
+\begin{thebibliography}{99}
+\bibitem{r1} W. Saad, I. Shayea, B. Hamza, H. Mohamad, Y. Daradkeh, and W. Jabbar, ``Handover parameters optimisation techniques in 5G networks,'' \textit{Sensors}, vol. 21, no. 15, Art. no. 5202, 2021, doi: 10.3390/s21155202.
+\bibitem{r2} W. Hwang, T. Cheng, Y. Wu, and M. Cheng, ``Adaptive handover decision using fuzzy logic for 5G ultra-dense networks,'' \textit{Electronics}, vol. 11, no. 20, Art. no. 3278, 2022, doi: 10.3390/electronics11203278.
+\bibitem{r3} S. Alraih, R. Nordin, A. Abu-Samah, I. Shayea, N. Abdullah, and A. Alhammadi, ``Robust handover optimization technique with fuzzy logic controller for beyond 5G mobile networks,'' \textit{Sensors}, vol. 22, no. 16, Art. no. 6199, 2022, doi: 10.3390/s22166199.
+\bibitem{r4} J. He, T. Xiang, Y. Wang, H. Ruan, and X. Zhang, ``A reinforcement learning handover parameter adaptation method based on LSTM-aided digital twin for UDN,'' \textit{Sensors}, vol. 23, no. 4, Art. no. 2191, 2023, doi: 10.3390/s23042191.
+\bibitem{r5} M. Chiputa et al., ``Enhancing handover for 5G mmWave mobile networks using jump Markov linear system and deep reinforcement learning,'' \textit{Sensors}, vol. 22, no. 3, Art. no. 746, 2022, doi: 10.3390/s22030746.
+\bibitem{r6} W. Chien, Y. Huang, B. Chang, and W. Hwang, ``Privacy-preserving handover optimization using federated learning and LSTM networks,'' \textit{Sensors}, vol. 24, no. 20, Art. no. 6685, 2024, doi: 10.3390/s24206685.
+\bibitem{r7} T. Gong, C. Dai, and T. Yang, ``SHIFT-MAB: Fair and mobility-aware handover control for 6G fully decoupled RANs,'' \textit{Sensors}, vol. 26, no. 8, Art. no. 2560, 2026, doi: 10.3390/s26082560.
+\bibitem{r8} A. Alhammadi, M. Roslee, M. Alias, I. Shayea, and A. Al-Quhali, ``Velocity-aware handover self-optimization management for next generation networks,'' \textit{Applied Sciences}, vol. 10, no. 4, Art. no. 1354, 2020, doi: 10.3390/app10041354.
+\bibitem{r9} J. Tanveer, A. Haider, R. Ali, and A. Kim, ``An overview of reinforcement learning algorithms for handover management in 5G ultra-dense small cell networks,'' \textit{Applied Sciences}, vol. 12, no. 1, Art. no. 426, 2022, doi: 10.3390/app12010426.
+\bibitem{r10} Y. Junejo, F. Shaikh, B. Chowdhry, and W. Ejaz, ``Adaptive handover management in high-mobility networks for smart cities,'' \textit{Computers}, vol. 14, no. 1, Art. no. 23, 2025, doi: 10.3390/computers14010023.
+\bibitem{r11} A. Mahmood and O. Alani, ``Accurate seamless vertical handover prediction using peephole LSTM based on Light-GBM algorithm in heterogeneous cellular networks,'' \textit{Computers}, vol. 14, no. 12, Art. no. 522, 2025, doi: 10.3390/computers14120522.
+\bibitem{r12} A. Amirova, I. Shayea, D. Yedilkhan, L. Aldasheva, and A. Zakirova, ``Handover decisions for ultra-dense networks in smart cities: a survey,'' \textit{Technologies}, vol. 13, no. 8, Art. no. 313, 2025, doi: 10.3390/technologies13080313.
+\bibitem{r13} C. Chabira, I. Shayea, G. Nurzhaubayeva, L. Aldasheva, D. Yedilkhan, and S. Amanzholova, ``AI-driven handover management and load balancing optimization in ultra-dense 5G/6G cellular networks,'' \textit{Technologies}, vol. 13, no. 7, Art. no. 276, 2025, doi: 10.3390/technologies13070276.
+\bibitem{r14} B. Saoud, I. Shayea, M. Alnakhli, and H. Mohamad, ``Mobility and handover management in 5G/6G networks: challenges, innovations, and sustainable solutions,'' \textit{Technologies}, vol. 13, no. 8, Art. no. 352, 2025, doi: 10.3390/technologies13080352.
+\bibitem{r15} V. Párraga-Villamar, P. Lupera, and F. Grijalva, ``How efficient are handovers in mobile networks? A data-driven approach,'' \textit{Electronics}, vol. 14, no. 16, Art. no. 3208, 2025, doi: 10.3390/electronics14163208.
+\bibitem{r16} I. Safiullin, I. Ashaev, A. Korobkov, A. Gaysin, and A. Nadeev, ``Reinforcement learning-based handover algorithm for 5G/6G AI-RAN,'' \textit{Inventions}, vol. 11, no. 1, Art. no. 8, 2026, doi: 10.3390/inventions11010008.
+\bibitem{r17} Z. Zhu, J. Zheng, E. Takimoto, P. Finnerty, and C. Ohta, ``Directional handover analysis with stochastic Petri net and Poisson point process in heterogeneous networks,'' \textit{Mathematics}, vol. 13, no. 3, Art. no. 349, 2025, doi: 10.3390/math13030349.
+\bibitem{r18} Y. Chen, K. Niu, and Z. Wang, ``Adaptive handover algorithm for LTE-R system in high-speed railway scenario,'' \textit{IEEE Access}, vol. 9, pp. 59540-59547, 2021, doi: 10.1109/access.2021.3073917.
+\bibitem{r19} A. Mbulwa, H. Yew, A. Chekima, and J. Dargham, ``Self-optimization of handover control parameters for 5G wireless networks and beyond,'' \textit{IEEE Access}, vol. 12, pp. 6117-6135, 2024, doi: 10.1109/access.2023.3346039.
+\bibitem{r20} N. Dekate et al., ``Intelligent handover management in ultra-dense 5G networks: a deep Q-learning-based prediction model,'' \textit{IEEE Access}, vol. 13, pp. 146068-146080, 2025, doi: 10.1109/access.2025.3600330.
+\bibitem{r21} Y. Song, S. Lim, and S. Jeon, ``Handover decision making for dense HetNets: a reinforcement learning approach,'' \textit{IEEE Access}, vol. 11, pp. 24737-24751, 2023, doi: 10.1109/access.2023.3254557.
+\bibitem{r22} Q. Liu, C. Kwong, S. Zhou, T. Ye, L. Li, and S. Ardakani, ``Autonomous mobility management for 5G ultra-dense HetNets via reinforcement learning with tile coding function approximation,'' \textit{IEEE Access}, vol. 9, pp. 97942-97952, 2021, doi: 10.1109/access.2021.3095555.
+\bibitem{r23} M. Mollel et al., ``A survey of machine learning applications to handover management in 5G and beyond,'' \textit{IEEE Access}, vol. 9, pp. 45770-45802, 2021, doi: 10.1109/access.2021.3067503.
+\bibitem{r24} W. Tashan, I. Shayea, S. Aldirmaz-Colak, A. El-Saleh, and H. Arslan, ``Optimal handover optimization in future mobile heterogeneous network using integrated weighted and fuzzy logic models,'' \textit{IEEE Access}, vol. 12, pp. 57082-57102, 2024, doi: 10.1109/access.2024.3390559.
+\bibitem{r25} M. Adedoyin and O. Falowo, ``Combination of ultra-dense networks and other 5G enabling technologies: a survey,'' \textit{IEEE Access}, vol. 8, pp. 22893-22932, 2020, doi: 10.1109/access.2020.2969980.
+\bibitem{r26} M. Mohamed, H. El-Badawy, and A. Ammar, ``Adaptive handover control parameters based on cell load capacity in a B5G/6G heterogeneous network,'' \textit{TELKOMNIKA}, vol. 22, no. 3, Art. no. 519, 2024, doi: 10.12928/telkomnika.v22i3.25841.
+\bibitem{r27} Z. Ziani, M. Hachemi, B. Rahmani, and M. Hadjila, ``Enhancing handover management in 5G networks with encoder-decoder LSTM for multistep forecasting,'' \textit{TELKOMNIKA}, vol. 23, no. 6, Art. no. 1518, 2025, doi: 10.12928/telkomnika.v23i6.27107.
+\bibitem{r28} T. Senthil Kumar et al., ``Advanced handover optimization (AHO) using deep reinforcement learning in 5G networks,'' \textit{J. King Saud Univ. Comput. Inf. Sci.}, vol. 37, no. 6, Art. no. 115, 2025, doi: 10.1007/s44443-025-00124-0.
+\bibitem{r29} Y. Ullah et al., ``A survey on AI-enabled mobility and handover management in future wireless networks: key technologies, use cases, and challenges,'' \textit{J. King Saud Univ. Comput. Inf. Sci.}, vol. 37, no. 4, Art. no. 47, 2025, doi: 10.1007/s44443-025-00048-9.
+\bibitem{r30} F. Panhwer, M. Shaikh, B. Ansari, I. Ameer, M. Elmagzoub, and A. Shaikh, ``Mobility-state- and handover-direction-aware analytical and machine learning-based HCP optimization in 5G heterogeneous networks,'' \textit{PLOS ONE}, vol. 21, no. 11, Art. no. e0362310, 2026, doi: 10.1371/journal.pone.0362310.
+\bibitem{r31} K. Kim, E. Lee, C. Bae, H. Kim, and S. Pack, ``Cooperative and adaptive load-aware handover optimization in heterogeneous networks,'' \textit{IEEE OJCOMS}, vol. 6, pp. 6194-6206, 2025, doi: 10.1109/ojcoms.2025.3592782.
+\bibitem{r32} I. Alablani and M. Arafah, ``An adaptive cell selection scheme for 5G heterogeneous ultra-dense networks,'' \textit{IEEE Access}, vol. 9, pp. 64224-64240, 2021, doi: 10.1109/access.2021.3075324.
+\bibitem{r33} T. Al Achhab, F. Abboud, and A. Assalem, ``A robust self-optimization algorithm based on idiosyncratic adaptation of handover parameters for mobility management in LTE-A heterogeneous networks,'' \textit{IEEE Access}, vol. 9, pp. 154237-154264, 2021, doi: 10.1109/access.2021.3127326.
+\bibitem{r34} A. U. Rehman, M. Roslee, and T. J. Jiat, ``A survey of handover management in mobile HetNets: current challenges and future directions,'' \textit{Applied Sciences}, vol. 13, no. 5, Art. no. 3367, 2023, doi: 10.3390/app13053367.
+\bibitem{r35} A. Haghrah, M. Abdollahi, H. Azarhava, and J. Niya, ``A survey on the handover management in 5G-NR cellular networks: aspects, approaches and challenges,'' \textit{EURASIP J. Wirel. Commun. Netw.}, vol. 2023, no. 1, Art. no. 52, 2023, doi: 10.1186/s13638-023-02261-4.
+\bibitem{r36} Y. Junejo, F. Shaikh, B. Chowdhry, and W. Ejaz, ``SDN-assisted deep Q-learning framework for adaptive mobility and handover optimization in hybrid 5G networks,'' \textit{Telecom}, vol. 7, no. 3, Art. no. 49, 2026, doi: 10.3390/telecom7030049.
+\bibitem{r37} V. Oisamoje, H. Amhenrior, A. Daniel, and C. Obasi, ``Deep reinforcement learning approach for adaptive handover optimization in heterogeneous 4G LTE networks: a multi-KPI reward framework,'' \textit{J. Eng. Appl. Sci.}, vol. 73, no. 1, Art. no. 464, 2026, doi: 10.1186/s44147-026-01298-8.
+\bibitem{r38} S. Saman, A. Manju, D. Jagadeesan, Y. Sreeraman, and T. Vivekanandan, ``Mobility-aware handover optimization using adaptive time-to-trigger mechanisms in 5G networks,'' \textit{Int. J. Electron. Telecommun.}, vol. 72, no. 3, pp. 1-8, 2026, doi: 10.24425/ijet.2026.1720.
+\bibitem{r39} H. Riaz, S. Ozturk, S. Aldirmaz-Colak, and A. Calhan, ``A handover decision optimization method based on data-driven MLP in 5G UDN small cell HetNets,'' \textit{J. Netw. Syst. Manag.}, vol. 33, no. 2, Art. no. 31, 2025, doi: 10.1007/s10922-025-09903-6.
+\bibitem{r40} R. Wang, Y. Sun, C. Zhang, B. Yang, M. Imran, and L. Zhang, ``A novel handover scheme for millimeter wave network: an approach of integrating reinforcement learning and optimization,'' \textit{Digit. Commun. Netw.}, vol. 10, no. 5, pp. 1493-1502, 2024, doi: 10.1016/j.dcan.2023.08.002.
+\end{thebibliography}
+
+\begin{biography}{Kalpesh Popat}{[PHOTO: PLACEHOLDER]}
+[BIOGRAPHY: PLACEHOLDER, to be supplied by the author.]
+\end{biography}
+\begin{biography}{Divyakant Meva}{[PHOTO: PLACEHOLDER]}
+[BIOGRAPHY: PLACEHOLDER, to be supplied by the author.]
+\end{biography}
+\EOD
+\end{document}

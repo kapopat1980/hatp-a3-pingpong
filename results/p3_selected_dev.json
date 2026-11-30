@@ -1,0 +1,52 @@
+{
+ "Fixed A3": {
+  "feasible": true,
+  "n_feasible": 5,
+  "PP_rate_pct": 14.745771495311326,
+  "HOF_rate_pct": 15.34598960257484,
+  "RLF_per_UEmin": 0.0066666666666666,
+  "HO_per_UEmin": 17.554444444444442,
+  "Thr_Mbps": 39.686889497645446,
+  "J": 13.495444444444445
+ },
+ "Adaptive-TTT": {
+  "feasible": true,
+  "n_feasible": 1,
+  "PP_rate_pct": 34.884170794715025,
+  "HOF_rate_pct": 3.041844558399729,
+  "RLF_per_UEmin": 0.0061111111111111,
+  "HO_per_UEmin": 51.06944444444445,
+  "Thr_Mbps": 42.13792045970565,
+  "J": 26.762500000000003
+ },
+ "Adaptive-Hys": {
+  "feasible": true,
+  "n_feasible": 6,
+  "PP_rate_pct": 14.753528166280946,
+  "HOF_rate_pct": 13.179413391668009,
+  "RLF_per_UEmin": 0.0044444444444444,
+  "HO_per_UEmin": 21.97,
+  "Thr_Mbps": 40.00637450230519,
+  "J": 12.99477777777778
+ },
+ "Load-aware": {
+  "feasible": false,
+  "n_feasible": 0,
+  "PP_rate_pct": 9.793965967802553,
+  "HOF_rate_pct": 33.39221945307656,
+  "RLF_per_UEmin": 4.8388888888888895,
+  "HO_per_UEmin": 4.341111111111111,
+  "Thr_Mbps": 27.969991299778567,
+  "J": 28.949666666666676
+ },
+ "HATP-A3": {
+  "feasible": true,
+  "n_feasible": 4,
+  "PP_rate_pct": 16.013870144910495,
+  "HOF_rate_pct": 10.047205523325346,
+  "RLF_per_UEmin": 0.0161111111111111,
+  "HO_per_UEmin": 27.681111111111107,
+  "Thr_Mbps": 40.21174846280075,
+  "J": 15.230333333333334
+ }
+}

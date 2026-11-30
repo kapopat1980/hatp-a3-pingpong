@@ -1,3 +1,6 @@
-10.0 2.554 {'hys0': 7.0, 'kappa': 8.0, 'hmax': 15.0, 'tau': 15.0, 'H': 5, 'delta': 2.0, 'c': 0.0, 'ttt_lo': 40, 'ttt_hi': 320, 'th_hi': -94.0}
-30.0 10.951 {'hys0': 3.0, 'kappa': 12.0, 'hmax': 24.0, 'tau': 30.0, 'H': 3, 'delta': 1.0, 'c': 0.0, 'ttt_lo': 100, 'ttt_hi': 1024, 'th_hi': -98.0}
-60.0 24.799 {'hys0': 3.0, 'kappa': 10.0, 'hmax': 15.0, 'tau': 30.0, 'H': 8, 'delta': 2.0, 'c': 3.0, 'ttt_lo': 64, 'ttt_hi': 480, 'th_hi': -94.0}
+ref {'PP_rate_pct': 14.745771495311326, 'HOF_rate_pct': 15.34598960257484, 'RLF_per_UEmin': 0.006666666666666667, 'HO_per_UEmin': 17.554444444444442, 'Thr_Mbps': 39.686889497645446, 'J': 13.495444444444445}
+Fixed A3 done
+Adaptive-TTT done
+Adaptive-Hys done
+Load-aware done
+HATP-A3 done
