@@ -1,0 +1,40 @@
+{
+ "Fixed A3": {
+  "hys": 3.0,
+  "ttt": 64
+ },
+ "Adaptive-Hys": {
+  "hys": [
+   4.0,
+   2.4,
+   1.6
+  ],
+  "ttt": 64
+ },
+ "HATP-A3": {
+  "hys0": 2.0,
+  "kappa": 2.0,
+  "hmax": 24.0,
+  "tau": 30.0,
+  "H": 8,
+  "delta": 1.0,
+  "c": 0.0,
+  "ttt_lo": 64,
+  "ttt_hi": 320,
+  "th_hi": -102.0
+ },
+ "HATP-R": {
+  "hys0": 2.0,
+  "kappa": 10.0,
+  "hmax": 8.0,
+  "tau": 15.0,
+  "H": 2,
+  "delta": 1.0,
+  "c": 4.0,
+  "ttt_lo": 40,
+  "ttt_hi": 256,
+  "th_hi": -94.0,
+  "sinr_hi": 0.0,
+  "hys_min": 0.0
+ }
+}
