@@ -58,3 +58,8 @@ Simulation runs are the slow part (hours on 2 CPU cores for the full pipeline); 
 
 ## Licence
 Code: MIT (see `LICENSE`). Data files under `realdata/` keep their original CC BY 4.0 licence.
+
+## Second-simulator check (Protocols 6 and 7)
+`code/sim2.py` is a second simulator with different layout, propagation, shadowing, fading, mobility, interference and failure models; it runs the unchanged methods in `code/methods.py`.
+- Protocol 6 (frozen settings): `python code/run7.py 0` then `python code/p6_analysis.py` (only scenario 0 was completed and is reported).
+- Protocol 7 (all methods retuned): `python code/run8.py tune && python code/run8.py select && python code/run8.py test`, then `python code/p7_analysis.py`.

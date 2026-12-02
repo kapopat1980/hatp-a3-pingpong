@@ -22,7 +22,7 @@ for h in S:
     m1 = re.match(r'## (\d+)\. (.*)', h); m2 = re.match(r'### 7\.(\d+) (.*)', h)
     if m1 and m1.group(1) != '7':
         MAIN.append(('1', m1.group(2), S[h], m1.group(1))); SECMAP[m1.group(1)] = roman_s[int(m1.group(1)) - 1] if False else ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][int(m1.group(1)) - 1]
-    elif m1: MAIN.append(('1', m1.group(2), '', '7'))
+    elif m1: MAIN.append(('1', m1.group(2), S[h], '7'))
     elif m2:
         SECMAP['7.' + m2.group(1)] = 'VII-' + chr(65 + _sub); _sub += 1; MAIN.append(('2', m2.group(2), S[h], '7.' + m2.group(1)))
 SUPPSEC = set()
@@ -40,6 +40,7 @@ def roman(n):
     return out
 TABMAP = {o: 'Table ' + roman(i + 1) for i, o in enumerate(tab_order)}; FIGMAP = {o: 'Fig. ' + str(i + 1) for i, o in enumerate(fig_order)}
 def fix_refs(t):
+    t = t.replace('Eq. (7)', 'Eq. (6)')  # md eqs 5-6 merged into one IEEE equation
     def secrep(m):
         ids = re.findall(r'\d+(?:\.\d+)?', m.group(0)); out = [SECMAP.get(i, i) for i in ids]
         return ('Section' if len(ids) == 1 else 'Sections') + ' ' + (' and '.join(out) if len(out) == 2 else ', '.join(out))
@@ -133,7 +134,7 @@ for lvl, title, body, old in MAIN:
     if body.strip(): tex.append(pandoc(prep(body)))
 body_tex = '\n'.join(tex)
 ACR = [("a moving UE crosses", "a moving user equipment (UE) crosses"), ("The 3GPP event-A3 procedure", "The Third Generation Partnership Project (3GPP) event-A3 procedure"),
-       ("serving and target RSRP as", "serving and target reference signal received power (RSRP) as"), ("SINR/throughput and signalling", "signal-to-interference-plus-noise ratio (SINR)/throughput and signalling"),
+       ("serving and target RSRP as", "serving and target reference signal received power (RSRP) as"), ("when the serving SINR falls. Both", "when the serving signal-to-interference-plus-noise ratio (SINR) falls. Both"),
        ("in LTE-A HetNets", "in Long Term Evolution-Advanced (LTE-A) heterogeneous networks"), ("direction-aware HCP optimisation", "direction-aware handover control parameter (HCP) optimisation"),
        ("an LSTM-aided digital twin", "a long short-term memory (LSTM)-aided digital twin"), ("multi-KPI reward", "multi-key-performance-indicator (KPI) reward"),
        ("3GPP UMi non-line-of-sight form", "3GPP urban micro (UMi) non-line-of-sight (NLOS) form"), ("configured in NR.", "configured in New Radio (NR).")]
@@ -154,12 +155,13 @@ def bib(r):
     s += f", {r['year']}"
     if r['doi']: s += f", doi: {esc(r['doi'])}"
     return f"\\bibitem{{r{r['ref_no']}}} {s}."
-bibtex = '\\begin{thebibliography}{99}\n' + '\n'.join(bib(r) for r in sorted(refs, key=lambda r: int(r['ref_no']))) + '\n\\end{thebibliography}\n'
+bibtex = '\\begin{thebibliography}{99}\n\\footnotesize\n' + '\n'.join(bib(r) for r in sorted(refs, key=lambda r: int(r['ref_no']))) + '\n\\end{thebibliography}\n'
 uni = {'00B1': r'\ensuremath{\pm}', '2212': r'\ensuremath{-}', '00B7': r'\ensuremath{\cdot}', '00B2': r'\ensuremath{^2}', '2013': '--', '2014': '---', '03B8': r'\ensuremath{\theta}', '2190': r'\ensuremath{\leftarrow}', '2192': r'\ensuremath{\rightarrow}',
        '2265': r'\ensuremath{\geq}', '00B5': r'\ensuremath{\mu}', '03BC': r'\ensuremath{\mu}', '03B7': r'\ensuremath{\eta}', '03A3': r'\ensuremath{\Sigma}', '03BA': r'\ensuremath{\kappa}', '0394': r'\ensuremath{\Delta}', '03B4': r'\ensuremath{\delta}', '03C1': r'\ensuremath{\rho}',
        '2260': r'\ensuremath{\neq}', '03C4': r'\ensuremath{\tau}', '00D7': r'\ensuremath{\times}', '03C0': r'\ensuremath{\pi}', '2026': r'\ldots', '2264': r'\ensuremath{\leq}', '2208': r'\ensuremath{\in}', '03C3': r'\ensuremath{\sigma}', '0304': '', '0302': '', '03B1': r'\ensuremath{\alpha}', '00A0': '~', '2009': r'\,', '2248': r'\ensuremath{\approx}'}
 pre = '\\documentclass{ieeeaccess}\n\\usepackage[T1]{fontenc}\n\\usepackage[utf8]{inputenc}\n' + ''.join(f'\\DeclareUnicodeCharacter{{{k}}}{{{v}}}\n' for k, v in uni.items()) + r'''\usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}\usepackage{algorithmic}\usepackage{algorithm}\usepackage{graphicx}\usepackage{textcomp}\usepackage{booktabs}\usepackage{adjustbox}\usepackage{tabularx}\usepackage{longtable}\usepackage{url}
+\renewcommand{\thetable}{\Roman{table}}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \begin{document}
@@ -167,7 +169,7 @@ pre = '\\documentclass{ieeeaccess}\n\\usepackage[T1]{fontenc}\n\\usepackage[utf8
 \history{Manuscript submitted for review.}
 \doi{10.1109/ACCESS.2026.DOI-PLACEHOLDER}
 \title{History-Aware Hysteresis and Trend-Predictive Time-to-Trigger for Suppressing Ping-Pong Handovers in Ultra-Dense Small-Cell Networks}
-\author{\uppercase{Kalpesh Popat}\authorrefmark{1} [ORCID: PLACEHOLDER] AND \uppercase{Divyakant Meva}\authorrefmark{1} [ORCID: PLACEHOLDER]}
+\author{\uppercase{Kalpesh Popat}\authorrefmark{1} (ORCID: 0000-0002-3818-3717) AND \uppercase{Divyakant Meva}\authorrefmark{1} (ORCID: 0000-0001-8804-7337)}
 \address[1]{Faculty of Computer Applications, Marwadi University, Rajkot, Gujarat, India}
 \corresp{Corresponding author: Kalpesh Popat (e-mail: kapopat@gmail.com).}
 \tfootnote{[FUNDING: not applicable]}
@@ -182,11 +184,8 @@ pre = '\\documentclass{ieeeaccess}\n\\usepackage[T1]{fontenc}\n\\usepackage[utf8
 \maketitle
 '''
 back = r'''
-\section*{Acknowledgment}
-[AI-USE DISCLOSURE: PLACEHOLDER. IEEE Access requires AI-generated text to be disclosed here and the AI system to be cited; complete according to what the authors actually used.]
-
 \section*{Data and Code Availability}
-The simulator, tuning logs, test results and figure scripts are at https://github.com/kapopat1980/hatp-a3-pingpong and are archived on Zenodo (doi: 10.5281/zenodo.24629532). The real-data replays use the Utah dataset (S. M. A. Nawazish, D. Maas and J. Van der Merwe, ``Cross-Layer UE-Base Station Dataset for Handover Analysis,'' version 0.1, Zenodo, 2026, doi: 10.5281/zenodo.19463551, CC BY 4.0) and the Vienna 4G/5G Drive-Test Dataset (Wiedner et al., Scientific Data, 2026, doi: 10.1038/s41597-026-08259-z; data: Zenodo doi: 10.5281/zenodo.21372657, CC BY 4.0).
+The simulator, tuning logs, test results and figure scripts are at https://github.com/kapopat1980/hatp-a3-pingpong and are archived on Zenodo (version v1.1, doi: 10.5281/zenodo.24678847; all versions: 10.5281/zenodo.24629532). The real-data replays use the Utah dataset (S. M. A. Nawazish, D. Maas and J. Van der Merwe, ``Cross-Layer UE-Base Station Dataset for Handover Analysis,'' version 0.1, Zenodo, 2026, doi: 10.5281/zenodo.19463551, CC BY 4.0) and the Vienna 4G/5G Drive-Test Dataset (Wiedner et al., Scientific Data, 2026, doi: 10.1038/s41597-026-08259-z; data: Zenodo doi: 10.5281/zenodo.21372657, CC BY 4.0).
 
 \section*{Author Contributions (CRediT)}
 Kalpesh Popat: conceptualization, methodology, software, validation, formal analysis, investigation, data curation, visualization, writing (original draft, review and editing), supervision, project administration. Divyakant Meva: validation, resources, writing (review and editing).
@@ -196,14 +195,19 @@ The authors declare no competing interests.
 
 '''
 bios = r'''
-\begin{biography}{Kalpesh Popat}{[PHOTO: PLACEHOLDER]}
-[BIOGRAPHY: PLACEHOLDER, to be supplied by the author.]
+\begin{biography}[{\includegraphics[width=1in,height=1.25in,keepaspectratio]{images/popat}}]{Kalpesh Popat}
+received his B.C.A. and M.C.A. degrees in computer applications, and his Ph.D. degree in computer science from Gujarat Technological University, Ahmedabad, India, in 2017.
+
+From 2006 to 2010, he served as a Senior Lecturer at Smt. J. J. Kundalia College, Rajkot, India. In July 2010, he joined the Faculty of Computer Applications at Marwadi University (Marwadi Education Foundation's Group of Institutions), Rajkot, India, as an Assistant Professor, and was promoted to Associate Professor in November 2021. He has authored numerous research papers in peer-reviewed journals and international conference proceedings. His current research interests include mobile computing, cellular and ad hoc networks, artificial intelligence, machine learning, and the Internet of Things.
 \end{biography}
-\begin{biography}{Divyakant Meva}{[PHOTO: PLACEHOLDER]}
-[BIOGRAPHY: PLACEHOLDER, to be supplied by the author.]
+\begin{biography}[{\includegraphics[width=1in,height=1.25in,keepaspectratio]{images/meva}}]{Divyakant Meva}
+received his M.C.A. degree from Saurashtra University, Rajkot, India, in 2002, his M.Phil. degree in computer science from Madurai Kamaraj University, Madurai, India, in 2008, and his Ph.D. degree in computer science from Saurashtra University, Rajkot, India, in 2015.
+
+From 2002 to 2005, he was a Lecturer at Smt. R. O. Patel Women's College, Morbi, India, and from 2005 to 2010, he served as a Lecturer and Senior Lecturer at C. U. Shah College of Master of Computer Applications, Wadhwan, India. In 2010, he joined the Faculty of Computer Applications at Marwadi University (Marwadi Education Foundation's Group of Institutions), Rajkot, India, where he is currently an Associate Professor. He has authored over 60 research papers in peer-reviewed journals and international conferences. His current research interests include artificial intelligence, machine learning, deep learning applications in medical imaging and agriculture, biometric authentication, image processing, cybersecurity, and blockchain technology.
 \end{biography}
 \EOD
 \end{document}
 '''
+body_tex = body_tex.replace('Proposed, Section 5', 'Proposed, Section V').replace('several points (Section 8)', 'several points (Section VIII)')
 open(os.path.join(OUT, 'main.tex'), 'w', encoding='utf-8').write(pre + body_tex + back + bibtex + bios)
 print('wrote main.tex', len(body_tex.split()), 'words (latex source)')

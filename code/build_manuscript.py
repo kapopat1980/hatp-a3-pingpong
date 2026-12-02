@@ -87,23 +87,25 @@ def s_num(v): return f'{v:g}'
 T = []
 A = T.append
 A('# History-Aware Hysteresis and Trend-Predictive Time-to-Trigger for Suppressing Ping-Pong Handovers in Ultra-Dense Small-Cell Networks\n')
-A('**Authors:** Kalpesh Popat, Divyakant Meva  \n**Affiliations:** Faculty of Computer Applications, Marwadi University, Rajkot, Gujarat, India  \n**Corresponding author:** Kalpesh Popat (kapopat@gmail.com)  \n**Funding:** Not applicable\n')
+A('**Authors:** Kalpesh Popat (ORCID: 0000-0002-3818-3717), Divyakant Meva (ORCID: 0000-0001-8804-7337)  \n**Affiliations:** Faculty of Computer Applications, Marwadi University, Rajkot, Gujarat, India  \n**Corresponding author:** Kalpesh Popat (kapopat@gmail.com)  \n**Funding:** Not applicable\n')
 
 # ---------------- Abstract
 _p3a = pd.read_csv(os.path.join(R, 'p3_test_main.csv')); _p3c = pd.read_csv(os.path.join(R, 'p3_test_h10.csv'))
 _g3 = lambda d, m: d[d.method == m].groupby('seed').PP_rate_pct.mean().mean()
 _p4a = pd.read_csv(os.path.join(R, 'p4_test_h15.csv')); _g4 = lambda m: _p4a[_p4a.method == m].groupby('seed').PP_rate_pct.mean().mean(); _pm4r, _pm4f = _g4('HATP-R'), _g4('Fixed A3')
+_q7 = pd.read_csv(os.path.join(R, 'p7_test.csv')); _ab7r, _ab7f = [_q7[_q7.method == m].PP_rate_pct.mean() for m in ('HATP-R', 'Fixed A3')]
 _pm3a, _pm3b, _pm3c, _pm3d = _g3(_p3a, 'HATP-A3'), _g3(_p3a, 'Fixed A3'), _g3(_p3c, 'HATP-A3'), _g3(_p3c, 'Fixed A3')
 A('## Abstract\n')
 _v = pd.read_csv(os.path.join(R, 'real_multi_summary.csv')).set_index('policy'); _vpp = pct(_v.loc['HATP-A3', 'PP'], _v.loc['Fixed A3 3 dB / 160 ms (untuned)', 'PP'])
 A('Ping-pong handovers, in which a user equipment (UE) returns to the cell it has just left, are frequent in ultra-dense small-cell networks. '
   'This paper proposes HATP-A3, a lightweight scheme within the 3GPP event-A3 framework combining a decaying, cell-pair-specific margin penalty towards a recently left cell with a trend-driven time-to-trigger from the standard set. '
   'It is compared in simulation with tuned fixed-A3, adaptive and learning-based baselines, using separate development and test seeds and Holm-corrected paired tests. '
-  f'At 30 km/h and 200 cells/km², HATP-A3 lowers the ping-pong rate from {V[(F,"PP_rate_pct")]:.1f}% to {V[(H,"PP_rate_pct")]:.1f}% of handovers (p<0.001), but the handover-failure rate rises from {V[(F,"HOF_rate_pct")]:.1f}% to {V[(H,"HOF_rate_pct")]:.1f}% and the composite reliability cost is not lower. '
-  f'When every method is tuned for the lowest ping-pong under the same failure limits, HATP-A3 has no overall advantage at a 15% failure level ({_pm3a:.1f}% vs {_pm3b:.1f}%). '
-  f'A post-hoc failure-aware variant, HATP-R, that also lowers the base margin when the serving SINR falls reaches {_pm4r:.1f}% against {_pm4f:.1f}% for an exhaustively tuned fixed A3 on new seeds and keeps the lowest rate with frozen settings under random-waypoint and Manhattan mobility, at a lower handover-failure rate, but with more radio-link failures, lower throughput and a higher composite cost, and not at 10 km/h. '
-  f'On a real LTE log, HATP-A3 has {abs(_vpp):.0f}% fewer ping-pongs than an untuned A3, but a large fixed hysteresis suppresses more. '
-  'The scheme is therefore a different point on the ping-pong and failure trade-off and not a dominating one.\n')
+  f'At 30 km/h and 200 cells/km², HATP-A3 lowers the ping-pong rate from {V[(F,"PP_rate_pct")]:.1f}% to {V[(H,"PP_rate_pct")]:.1f}% of handovers (p<0.001), but handover failures rise from {V[(F,"HOF_rate_pct")]:.1f}% to {V[(H,"HOF_rate_pct")]:.1f}% and the composite cost is not lower. '
+  f'Tuned for the lowest ping-pong under equal failure limits, HATP-A3 has no overall advantage at a 15% failure level ({_pm3a:.1f}% vs {_pm3b:.1f}%). '
+  f'A post-hoc failure-aware variant, HATP-R, reaches {_pm4r:.1f}% against {_pm4f:.1f}% for an exhaustively tuned fixed A3 on new seeds and keeps the lowest rate under random-waypoint and Manhattan mobility, but has more radio-link failures, lower throughput and a higher composite cost, and does not help at 10 km/h. '
+  f'In a second simulator with different channel, mobility and failure models it again gives a lower ping-pong rate than fixed A3 at 10, 30 and 60 km/h when all methods are retuned, but not with frozen settings. '
+  f'On a real LTE log a large fixed hysteresis suppresses more ping-pong than HATP-A3. '
+  'The scheme is a different point on the ping-pong and failure trade-off, not a dominating one.\n')
 A('**Keywords:** ping-pong handover; ultra-dense networks; small cells; 3GPP A3 event; time-to-trigger; hysteresis; mobility robustness optimization; 5G/B5G\n')
 
 # ---------------- 1 Introduction
@@ -126,13 +128,13 @@ A('**Gap.** Reading the verified 2020-2026 literature collected for this study, 
   'ping-pong figure, while the side effects (handover failure, RLF, throughput, signalling) and the conditions under which an improvement disappears are less often shown. '
   'These statements describe our reading of the sources we could verify; they are not a claim that no other work exists.\n')
 A('**Contributions.** This paper makes the following contributions.\n')
-A('1. **HATP-A3**, a standards-aware ping-pong mitigation scheme combining a decaying, cell-pair-specific, per-UE ping-pong penalty on the handover margin with a trend-gated TTT and a prediction-based trigger cancellation. It uses only A3 quantities and TTT values from the standard set, requires no training, and adds O(W) work per UE per measurement period, W being a short window.')
-A('2. A **transparent evaluation protocol**: a vectorised Python simulator with common random numbers across methods, separate development seeds (tuning) and test seeds (reporting), 95% confidence intervals, and Holm-corrected paired Wilcoxon tests.')
-A(f'3. A comparison against **six baselines and three ablations** in a default scenario and in speed and density sweeps, reporting ping-pong, handover count, RLF, handover failure, SINR/throughput and signalling overhead.')
-A('4. **Robustness and validation checks**: a second protocol with equal tuning budgets, tuning over three speeds, fresh seeds and a deep Q-network baseline; sensitivity to simulator settings and to the composite-cost weights; a runtime table; and open-loop replays of two real drive-test logs.')
-A(f'5. An **honest account of trade-offs**: HATP-A3 reduces the ping-pong rate in most conditions but does not win on composite cost or throughput against a well-tuned fixed A3; we report where and why.\n')
+A('1. **HATP-A3**, a standards-aware ping-pong mitigation scheme combining a decaying, cell-pair-specific, per-UE ping-pong penalty on the handover margin with a trend-gated TTT and a prediction-based trigger cancellation, and **HATP-R**, a post-hoc variant that also lowers the base margin when the serving SINR falls. Both use only A3 quantities and TTT values from the standard set, need no training, and add O(W) work per UE per measurement period, W being a short window.')
+A('2. A **transparent evaluation protocol**: common random numbers across methods, separate development and test seeds, 95% confidence intervals and Holm-corrected paired Wilcoxon tests, applied to one simulator in five protocols (default tuning, equal budgets, equal-failure tuning, exhaustive fixed-A3 search, frozen settings on unseen mobility) and to a **second simulator with different channel, mobility and failure models** (frozen and retuned settings at 10, 30 and 60 km/h), plus open-loop replays of two real drive-test logs.')
+A('3. A comparison against **six baselines and three ablations**, reporting ping-pong, handover count, RLF, handover failure, SINR/throughput, signalling overhead and a composite cost.')
+A('4. **One supported finding.** A history-aware margin lowers the ping-pong rate at a stated cost: with each method tuned for its own environment, the HATP variants have a lower ping-pong rate than a tuned fixed A3 in both simulators; settings tuned in one simulator do not carry over to the other.')
+A('5. An **honest account of limits**: HATP-A3 has no overall advantage over a well-tuned fixed A3 at a 15% failure level, HATP-R was designed after earlier results, its extra radio-link failures and lower throughput appear in the first simulator but not in the second, and all evidence is from simulation and open-loop replays.\n')
 A('The remainder of the paper is organised as follows. Section 2 reviews related work, Section 3 describes the system model, Section 4 formulates the problem, Section 5 presents HATP-A3, '
-  'Section 6 gives the simulation setup, Section 7 presents and discusses results, Section 8 lists limitations and Section 9 concludes.\n')
+  'Section 6 gives the simulation setup, Section 7 presents and discusses results (a guide and summary table open the section), Section 8 lists limitations and Section 9 concludes.\n')
 
 # ---------------- 2 Related work
 A('## 2. Related Work\n')
@@ -275,6 +277,17 @@ A(f'**Statistics.** Each metric is averaged per run. The tables report the mean 
 
 # ---------------- 7 Results
 A('## 7. Results and Discussion\n')
+A('**Reader\'s guide.** Section 7 is organised by the question each part answers. Sections 7.1-7.6 are the main comparison against tuned baselines at one operating point, with sweeps and a failure analysis. Section 7.7 and Sections 7.13-7.15 are the tuning-protocol checks (equal budget, equal failure limit, exhaustive fixed-A3 search, frozen settings), in which HATP-R appears. Section 7.16 repeats the comparison in a second simulator. Sections 7.8-7.10 are sensitivity, cost weights and runtime, and Sections 7.11-7.12 are real-log replays. Table 3a summarises what each part finds; the detailed results follow.\n')
+A('**Table 3a. Summary of what each part of the evaluation finds.**\n')
+A(table(['Question', 'Where', 'Finding'], [
+    ['Does HATP-A3 lower ping-pong against tuned baselines at one operating point?', '7.1-7.6', f'Yes: {V[(F,"PP_rate_pct")]:.1f}% to {V[(H,"PP_rate_pct")]:.1f}% of handovers (30 km/h, 200 cells/km²), but with more handover failures, and the composite cost is not lower than that of fixed A3.'],
+    ['Does the result survive equal tuning budgets and multi-speed tuning?', '7.7', 'The ping-pong reduction survives; a composite-cost advantage does not.'],
+    ['What if every method is tuned for the lowest ping-pong under the same failure limit?', '7.13', f'No overall advantage for HATP-A3 at a 15% failure level ({_pm3a:.1f}% vs {_pm3b:.1f}%); an advantage only at tighter budgets.'],
+    ['Does a failure-aware variant (HATP-R) beat an exhaustively tuned fixed A3?', '7.14', f'Yes on ping-pong ({_pm4r:.1f}% vs {_pm4f:.1f}% on new seeds) and handover failures, at the price of more RLFs, lower throughput and higher composite cost; it was designed post hoc.'],
+    ['Does it hold on unseen mobility and densities with frozen settings?', '7.15', 'HATP-R has the lowest ping-pong rate in all four scenarios; same simulator, so not independent confirmation.'],
+    ['Does it hold in a second simulator with different assumptions?', '7.16', f'Not with settings frozen from the first simulator (fixed A3 had the lowest ping-pong); yes when all methods are retuned there, at 10, 30 and 60 km/h (for example {_ab7r:.1f}% vs {_ab7f:.1f}% at 30 km/h), without the first simulator\'s failure and cost penalty.'],
+    ['Is it an artefact of simulator settings or cost weights?', '7.8-7.9', 'HATP-A3 usually has the lowest ping-pong rate across the sensitivity settings, but its composite cost is usually slightly higher than that of fixed A3, and which method looks best on cost depends on the weights.'],
+    ['Does it help on real logs?', '7.11-7.12', 'Open-loop replays only: fewer ping-pongs than an untuned A3, but a large fixed hysteresis suppresses more; the logs cannot separate the methods.']]))
 A('### 7.1 Main comparison at the default operating point\n')
 def mrow(m): return [m] + [mci(main, m, k, f) for k, f in [('PP_rate_pct', '{:.2f}'), ('PP_per_UEmin', '{:.2f}'), ('HO_per_UEmin', '{:.2f}'), ('RLF_per_UEmin', '{:.3f}'), ('HOF_rate_pct', '{:.2f}'), ('SINR_dB', '{:.2f}'), ('Thr_Mbps', '{:.2f}'), ('Signalling_per_UEmin', '{:.1f}')]] + [f'{V[(m,"J")]:.2f}']
 A(f'Table 4 gives the results over the {nseed} test seeds (mean ± 95% CI) and Figure 1 shows the main metrics.\n')
@@ -611,7 +624,69 @@ A(f'HATP-R has the lowest ping-pong rate in all four scenarios (Table 16). Its d
   'RLFs are zero at 30 km/h in these scenarios, so the RLF cost seen at 60 km/h was not tested here. Throughput differs by less than 1 Mbit/s between methods. '
   'The frozen-configuration result supports the claim that the ping-pong gain of HATP-R is not specific to the Gauss-Markov model or to the 200 cells/km² density used for tuning, but it comes from the same simulator, so it is not independent confirmation.\n')
 
-A('### 7.16 Discussion\n')
+
+# ---------------- 7.16 Protocols 6 and 7 (independent simulator)
+_p6 = pd.read_csv(os.path.join(R, 'p6_sc0.csv')); _p7 = pd.read_csv(os.path.join(R, 'p7_test.csv'))
+for _d_ in (_p6, _p7): _d_['J'] = _d_.PP_per_UEmin + 2 * _d_.HOF_per_UEmin + 5 * _d_.RLF_per_UEmin + 0.1 * _d_.HO_per_UEmin
+_sel7 = json.load(open(os.path.join(R, 'p7_selected_dev.json'))); _T7 = json.load(open(os.path.join(R, 'tuned_params_p7.json'))); _T4 = json.load(open(os.path.join(R, 'tuned_params_p4.json')))
+_MM = ['Fixed A3', 'Adaptive-Hys', 'HATP-A3', 'HATP-R']
+def _ci(d, m, k):
+    v = d[d.method == m].groupby('seed')[k].mean().values; h = stats.t.ppf(.975, len(v) - 1) * v.std(ddof=1) / np.sqrt(len(v)); return v.mean(), h
+def _cmp(d, o, k, ref='Fixed A3'):
+    P = d.pivot(index='seed', columns='method', values=k); df = P[o] - P[ref]; h = stats.t.ppf(.975, len(df) - 1) * df.std(ddof=1) / np.sqrt(len(df))
+    ps = [stats.wilcoxon(P[x], P[ref]).pvalue for x in ('HATP-R', 'HATP-A3', 'Adaptive-Hys')]; ph = holm(np.array(ps))[['HATP-R', 'HATP-A3', 'Adaptive-Hys'].index(o)]
+    return df.mean(), df.mean() - h, df.mean() + h, ph
+def _rows(d):
+    out = []
+    for m in _MM:
+        out.append([m] + [f'{_ci(d, m, k)[0]:{f}} ± {_ci(d, m, k)[1]:{f}}' for k, f in [('PP_rate_pct', '.1f'), ('HOF_rate_pct', '.1f'), ('RLF_per_UEmin', '.3f'), ('Thr_Mbps', '.1f'), ('J', '.2f')]])
+    return out
+A('### 7.16 Check in a second simulator with different assumptions (Protocols 6 and 7)\n')
+A('All results so far come from one simulator, which the authors also wrote for the tuning. To test whether the conclusions depend on its assumptions, we wrote a second simulator that exposes the same interface so that the decision methods run unchanged, but differs in every environment assumption: '
+  'a jittered hexagonal layout with the same cell density in a bounded area with reflecting walls (no torus); the 3GPP UMi street-canyon path loss with a distance-dependent line-of-sight probability, so that links switch between line-of-sight and non-line-of-sight; '
+  'spatially consistent shadowing (4 dB line-of-sight, 7.82 dB non-line-of-sight) generated as a random field with 10 m correlation distance instead of a time-domain autoregressive process; Rayleigh fast fading with each layer-1 measurement the mean of four fading samples and an L3 coefficient of 0.6; '
+  'a random-direction mobility model with a new heading after an exponential time of mean 8 s and a log-normal per-UE speed; neighbour interference that depends on whether a cell currently serves a UE; and a T310-like radio-link-failure timer with a recovery threshold, with handover failure judged on the instantaneous SINR of the serving and target cells. '
+  'It is still our own code, with the same ping-pong definition (return within 5 s), cost J and metrics, and it is a different set of modelling assumptions, not a measured network. Protocol 6 was run at 200 cells/km² and 30 km/h with 60 UEs, and Protocol 7 also at 10 and 60 km/h, because each 300 s run takes about 30 s; other densities were not run.\n')
+A('**Protocol 6 (frozen settings).** The four configurations selected in Protocol 4 at the 15.35% budget were run unchanged on new seeds 7001-7030 (300 s).\n')
+A('**Table 17. Protocol 6: frozen Protocol 4 configurations in the second simulator (30 seeds; mean ± 95% CI).**\n')
+A(table(['Method', 'PP (%)', 'HOF (%)', 'RLF/UE-min', 'Thr (Mbit/s)', 'J'], _rows(_p6)))
+_a6, _b6, _c6 = _cmp(_p6, 'HATP-R', 'PP_rate_pct'), _cmp(_p6, 'HATP-R', 'HOF_rate_pct'), _cmp(_p6, 'HATP-R', 'J')
+A(f'The ping-pong advantage did not transfer (Table 17). Fixed A3, whose configuration (7 dB, 0 ms) was selected in the first simulator, had the lowest ping-pong rate ({_ci(_p6, "Fixed A3", "PP_rate_pct")[0]:.1f}%), against {_ci(_p6, "HATP-R", "PP_rate_pct")[0]:.1f}% for HATP-R (difference {_a6[0]:+.1f} points, 95% CI {_a6[1]:+.1f} to {_a6[2]:+.1f}), {_ci(_p6, "Adaptive-Hys", "PP_rate_pct")[0]:.1f}% for Adaptive-Hys and {_ci(_p6, "HATP-A3", "PP_rate_pct")[0]:.1f}% for HATP-A3. '
+  f'The ranking on failures and cost reversed: that fixed-A3 configuration had a handover-failure rate of {_ci(_p6, "Fixed A3", "HOF_rate_pct")[0]:.1f}% against {_ci(_p6, "HATP-R", "HOF_rate_pct")[0]:.1f}% for HATP-R, and the composite cost was {_ci(_p6, "Fixed A3", "J")[0]:.1f} against {_ci(_p6, "HATP-R", "J")[0]:.1f}. '
+  'This is not a fair comparison of the methods, because a zero-TTT, large-margin fixed A3 tuned for one environment fails often in another; it shows that settings tuned in one simulator do not carry over to another, for the baselines and for HATP alike, and that the ping-pong figures of Sections 7.13-7.15 should not be read as a property of the method that holds without retuning.\n')
+A('**Protocol 7 (every method retuned in the second simulator).** All four methods were tuned on development seeds 7101-7103 (100 s runs) with their own search spaces: fixed A3 on a grid of 13 hysteresis values by 8 TTT values (104 configurations), Adaptive-Hys on 21 configurations, and HATP-A3 and HATP-R on the same 40 random configurations as in Protocols 2 and 4. '
+  f'The selection rule was fixed before any test run: the reference is the fixed A3 with the lowest development cost J ({_sel7["reference"]["params"].replace(chr(34), "")}, development HOF {_sel7["reference"]["HOF"]:.1f}%); every method then takes the configuration with the lowest development ping-pong rate whose HOF does not exceed the reference HOF and whose RLF rate does not exceed the reference RLF rate by more than 0.01 per UE-minute. '
+  'The selected configurations were then run once on the test seeds 7001-7030.\n')
+A('**Table 18. Protocol 7: all methods retuned in the second simulator (30 seeds; mean ± 95% CI).**\n')
+A(table(['Method', 'PP (%)', 'HOF (%)', 'RLF/UE-min', 'Thr (Mbit/s)', 'J'], _rows(_p7)))
+_a7, _b7, _c7, _t7 = _cmp(_p7, 'HATP-R', 'PP_rate_pct'), _cmp(_p7, 'HATP-R', 'HOF_rate_pct'), _cmp(_p7, 'HATP-R', 'J'), _cmp(_p7, 'HATP-R', 'Thr_Mbps')
+_a7h, _a7a = _cmp(_p7, 'HATP-A3', 'PP_rate_pct'), _cmp(_p7, 'Adaptive-Hys', 'PP_rate_pct')
+_same = all(_T7['HATP-R'].get(k) == v for k, v in _T4['15.35|HATP-R'].items())
+A(f'With every method tuned in its own environment, the ping-pong advantage of HATP-R is reproduced (Table 18): {_ci(_p7, "HATP-R", "PP_rate_pct")[0]:.1f}% against {_ci(_p7, "Fixed A3", "PP_rate_pct")[0]:.1f}% for fixed A3 (difference {_a7[0]:+.1f} points, 95% CI {_a7[1]:+.1f} to {_a7[2]:+.1f}, Holm-adjusted p {fp(_a7[3])}) and {_ci(_p7, "Adaptive-Hys", "PP_rate_pct")[0]:.1f}% for Adaptive-Hys. '
+  f'HATP-A3 reaches {_ci(_p7, "HATP-A3", "PP_rate_pct")[0]:.1f}% ({_a7h[0]:+.1f} points against fixed A3, p {fp(_a7h[3])}). Unlike in the first simulator, HATP-R does not pay for this with a higher failure rate or cost: its HOF rate is {_ci(_p7, "HATP-R", "HOF_rate_pct")[0]:.1f}% against {_ci(_p7, "Fixed A3", "HOF_rate_pct")[0]:.1f}% ({_b7[0]:+.1f} points, 95% CI {_b7[1]:+.1f} to {_b7[2]:+.1f}), the composite cost is {_ci(_p7, "HATP-R", "J")[0]:.2f} against {_ci(_p7, "Fixed A3", "J")[0]:.2f} ({_c7[0]:+.2f}, 95% CI {_c7[1]:+.2f} to {_c7[2]:+.2f}), and the throughput difference is {_t7[0]:+.2f} Mbit/s (95% CI {_t7[1]:+.2f} to {_t7[2]:+.2f}). '
+  'RLFs are rare for all methods (about 0.02 per UE-minute), so RLF cost is not resolved here. '
+  + ('The HATP-R configuration selected on the new development seeds is identical to the one selected in the first simulator, because both searches draw the same 40 random configurations; it was therefore not tuned to this simulator\'s test seeds, but it was also not the product of a larger search than the baselines had. ' if _same else '')
+  + 'Evidence from this check is limited: one density, three development seeds of 100 s each per speed, a search of 40 random configurations for the ten-to-twelve-parameter HATP spaces against 104 grid points for fixed A3, and a second simulator written by the same authors.\n')
+_p7s = {v: pd.read_csv(os.path.join(R, f'p7_test_v{v}.csv')) for v in (10, 60)}
+for _v in _p7s: _p7s[_v]['J'] = _p7s[_v].PP_per_UEmin + 2 * _p7s[_v].HOF_per_UEmin + 5 * _p7s[_v].RLF_per_UEmin + 0.1 * _p7s[_v].HO_per_UEmin
+_r7 = []
+for _v in (10, 60):
+    for _row in _rows(_p7s[_v]): _r7.append([f'{_v} km/h'] + _row)
+A('**Protocol 7 at other speeds.** The same protocol (new tuning on development seeds 7101-7103 at the speed in question, the same selection rule, 30 fresh test seeds) was repeated at 10 and 60 km/h, 200 cells/km².\n')
+A('**Table 19. Protocol 7 at 10 and 60 km/h in the second simulator (all methods retuned; 30 seeds; mean ± 95% CI).**\n')
+A(table(['Speed', 'Method', 'PP (%)', 'HOF (%)', 'RLF/UE-min', 'Thr (Mbit/s)', 'J'], _r7))
+_c10, _c60 = _cmp(_p7s[10], 'HATP-R', 'PP_rate_pct'), _cmp(_p7s[60], 'HATP-R', 'PP_rate_pct')
+_h10, _h60 = _cmp(_p7s[10], 'HATP-A3', 'PP_rate_pct'), _cmp(_p7s[60], 'HATP-A3', 'PP_rate_pct')
+_hf60, _j60 = _cmp(_p7s[60], 'HATP-R', 'HOF_rate_pct'), _cmp(_p7s[60], 'HATP-R', 'J')
+A(f'Both HATP variants have a lower ping-pong rate than the retuned fixed A3 at both speeds (Table 19). At 10 km/h HATP-R has {_ci(_p7s[10], "HATP-R", "PP_rate_pct")[0]:.1f}% against {_ci(_p7s[10], "Fixed A3", "PP_rate_pct")[0]:.1f}% ({_c10[0]:+.1f} points, 95% CI {_c10[1]:+.1f} to {_c10[2]:+.1f}, Holm-adjusted p {fp(_c10[3])}) and HATP-A3 {_ci(_p7s[10], "HATP-A3", "PP_rate_pct")[0]:.1f}% ({_h10[0]:+.1f}); the weakness of HATP-R at 10 km/h seen in the first simulator (Section 7.14) is therefore not reproduced here. '
+  f'At 60 km/h HATP-A3 has the lowest ping-pong rate ({_ci(_p7s[60], "HATP-A3", "PP_rate_pct")[0]:.1f}% against {_ci(_p7s[60], "Fixed A3", "PP_rate_pct")[0]:.1f}% for fixed A3, {_h60[0]:+.1f} points, 95% CI {_h60[1]:+.1f} to {_h60[2]:+.1f}) and HATP-R {_ci(_p7s[60], "HATP-R", "PP_rate_pct")[0]:.1f}% ({_c60[0]:+.1f}); HATP-R also has the lowest handover-failure rate of the four ({_ci(_p7s[60], "HATP-R", "HOF_rate_pct")[0]:.1f}% against {_ci(_p7s[60], "Fixed A3", "HOF_rate_pct")[0]:.1f}%, {_hf60[0]:+.1f} points) and a lower composite cost ({_ci(_p7s[60], "HATP-R", "J")[0]:.1f} against {_ci(_p7s[60], "Fixed A3", "J")[0]:.1f}). '
+  f'RLF rates at 60 km/h are about {_ci(_p7s[60], "Fixed A3", "RLF_per_UEmin")[0]:.2f} per UE-minute for fixed A3, HATP-A3 and HATP-R alike, so the extra RLFs of HATP-R seen at 60 km/h in the first simulator are not reproduced. '
+  'Handover-failure rates at 60 km/h are very high for every method (39-47%) because the second simulator judges failure on the instantaneous SINR including fast fading; these absolute values are properties of that failure model and should not be compared with field figures.\n')
+
+
+A('### 7.17 Discussion\n')
+A('**What the evidence supports.** Taken together, the evaluation supports one claim: a decaying, cell-pair-specific history penalty, with a margin that relaxes when the serving link is weak (HATP-R), lowers the ping-pong rate against a fixed A3 whose hysteresis and TTT are tuned for the same environment. This was seen in the first simulator (Sections 7.14-7.15) and, with every method retuned, in a second simulator with different channel, mobility and failure models at 10, 30 and 60 km/h (Section 7.16). '
+  'It does not support three stronger claims: that HATP-A3 beats a well-tuned fixed A3 overall (Section 7.13), that its settings transfer between environments (Section 7.16, frozen settings), or that the cost of the reduction is the same everywhere (extra RLFs and lower throughput in the first simulator, not in the second). The sub-sections above give the detail.\n')
 A('The results support a limited claim: a decaying, cell-pair-specific history penalty is an effective and cheap ping-pong suppressor, and trend-gated TTT mainly limits the failures that a larger margin would otherwise cause. '
   'They do not support the claim that the scheme is better overall than a well-tuned fixed A3 in this simulator, and the equal-failure protocol (Section 7.13) confirms this: at a failure level of about 15% a tuned fixed A3 or Adaptive-Hys is as good on ping-pong, while HATP-A3 is better only when the failure budget is tight or at 30 km/h and above. The failure-aware variant HATP-R (Section 7.14) lowers ping-pong further, by about one fifth against an exhaustively tuned fixed A3 at 30 km/h and above and at a lower handover-failure rate, but it too has more RLFs, lower throughput and a higher composite cost, and it was designed post hoc. The practical value of HATP-A3 therefore lies in cases where ping-pong specifically is costly (for example signalling-sensitive or delay-sensitive services) and where a modest rise in handover failures can be tolerated, or where operating conditions vary so that a single fixed pair is a poor choice. '
   'In Protocol 1 all methods use parameters tuned at one operating point, so the sweeps also measure how well each tuning generalises (Protocol 2 in Section 7.7 tunes over three speeds); per-scenario tuning of any method, including the baselines, was not studied. '
@@ -620,8 +695,8 @@ A('The results support a limited claim: a decaying, cell-pair-specific history p
 # ---------------- 8 Limitations
 A('## 8. Limitations\n')
 for s in [
- '**Real data.** The real-measurement checks (Sections 7.11 and 7.12) are open-loop replays of recorded RSRP: the first log is short and has two cells, the second is a macro-cell LTE scanner log dominated by one operator. Neither contains handover failures or user throughput, and neither is a dense small-cell network, so the evidence for HATP-A3 in ultra-dense networks remains simulation-based.',
- '**Simulation realism.** The channel has no fast fading, no line-of-sight/non-line-of-sight transitions and no building geometry; interference uses a fixed activity factor; throughput is a Shannon-based proxy; the 100 ms step limits TTT resolution to 100 ms. Absolute numbers should not be compared with field measurements.',
+ '**Real data.** The real-measurement checks (Sections 7.11 and 7.12) are open-loop replays of recorded RSRP: the first log is short and has two cells, the second is a macro-cell LTE scanner log dominated by one operator. Neither contains handover failures or user throughput, and neither is a dense small-cell network, so the evidence for HATP-A3 in ultra-dense networks remains simulation-based. In the second simulator the ping-pong advantage was reproduced only when every method was retuned there (Section 7.16); settings tuned in one simulator did not transfer.',
+ '**Simulation realism.** The main simulator has no fast fading, no line-of-sight/non-line-of-sight transitions and no building geometry, and interference uses a fixed activity factor; the second simulator (Section 7.16) adds fast fading, line-of-sight transitions and load-dependent interference but was written by the same authors, was run at 200 cells/km² only (10, 30 and 60 km/h), and has no building geometry either; throughput is a Shannon-based proxy; the 100 ms step limits TTT resolution to 100 ms. Absolute numbers should not be compared with field measurements.',
  '**Mobility models.** The tuning and main tests used Gauss-Markov mobility (60 UEs; 30 and 120 UEs only in the sensitivity check). Random-waypoint and Manhattan-grid mobility were tested only for the frozen Protocol 4 configurations at 30 km/h (Section 7.15); heterogeneous speed mixes, other speeds and other UE counts were not tested for those models.',
  '**Failure model.** HOF and RLF thresholds and the signalling counts are modelling assumptions fixed before the comparison, chosen so that failures occur at moderate rates; other choices could change the ranking of methods, especially for failure-related metrics.',
  '**Baseline fidelity.** Baselines are re-implementations. The fuzzy method lacks a specified output membership shape; the load-aware method is an interpretation of an ambiguous description; Adaptive-TTT and Adaptive-Hys are representative speed-class rules whose class values are ours; Q-learning is a generic tabular agent. Results for these baselines describe our implementations. A deep Q-network baseline was added only in Protocol 2 and was not hyper-parameter tuned; no prediction-based baseline was included.',
@@ -641,13 +716,14 @@ A(f'This paper proposed HATP-A3, a lightweight, A3-based ping-pong mitigation sc
   'The history penalty is the effective component; the trend gate limits failures; a robustness check with equal tuning budgets and new seeds (Section 7.7) confirmed the ping-pong reduction but not a composite-cost advantage, and a failure-aware variant did not help. A third protocol (Section 7.13) that tuned every method for the lowest ping-pong under the same failure limits found no overall ping-pong advantage at a 15% failure level but a clear one at tighter failure budgets, so the scheme is best described as a different point on the ping-pong and failure trade-off. A fourth protocol (Section 7.14) with an exhaustive fixed-A3 search and a failure-aware margin relief (HATP-R) gave a ping-pong rate about one fifth lower than that of fixed A3 at 30 km/h and above and at a lower handover-failure rate, at the cost of more radio-link failures, lower throughput, a higher composite cost and a worse result at 10 km/h; this variant was designed post hoc and needs confirmation in other simulators or field data. '
   f'Relative to fixed A3, the ping-pong reduction holds across densities and from 10 km/h upward, but the scheme has the lowest composite reliability cost only at {", ".join(str(int(v)) + " km/h" for v, m in win_J_speed.items() if m == H) or "none of the tested speeds"} in the speed sweep and ' + ('at ' + ', '.join(str(int(v)) for v, m in win_J_den.items() if m == H) + ' cells/km² in the density sweep. ' if any(m == H for m in win_J_den.values()) else 'at none of the tested densities in the density sweep. ') +
     f'On a real LTE scanner log (Section 7.12) HATP-A3 had {abs(_vpp):.0f}% fewer ping-pongs than an untuned A3, but a large fixed hysteresis gave fewer ping-pongs still at the cost of weaker serving cells, so the benefit is a trade-off and not a dominance. '
+  'A check in a second simulator with fast fading, line-of-sight transitions and a different failure model (Section 7.16) reproduced the ping-pong advantage of the HATP variants at 10, 30 and 60 km/h only when all methods were retuned there, and then without a failure or cost penalty (for example 9.4% against 15.3% for HATP-R and fixed A3 at 30 km/h); with frozen settings fixed A3 had the lowest ping-pong rate. '
   'Future work should add other mobility models and richer channels, test per-scenario tuning and learned parameter selection on top of the history penalty, quantify the proposed explanations for the failure cost, and examine protocol-level realisation with cell-individual offsets.\n')
 
 A('## Declarations\n')
 A('**Data sources:** Section 7.12 uses the Vienna 4G/5G Drive-Test Dataset (W. Wiedner, L. Eller, M. Mussbah, D. Rössler, V. Maresch, P. Svoboda and M. Rupp, Scientific Data, 2026, doi: 10.1038/s41597-026-08259-z; data: Zenodo doi: 10.5281/zenodo.21372657, CC BY 4.0). Section 7.11 uses the public dataset "Cross-Layer UE-Base Station Dataset for Handover Analysis", Zenodo record 19463551 (https://zenodo.org/records/19463551), version 0.1, CC BY 4.0; S. M. A. Nawazish, D. Maas and J. Van der Merwe, "Cross-Layer UE-Base Station Dataset for Handover Analysis", version 0.1, Zenodo, 8 April 2026, doi: 10.5281/zenodo.19463551 (all versions: 10.5281/zenodo.19463550)..\n')
 A('**Author contributions (CRediT):** Kalpesh Popat: Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing – original draft, Writing – review and editing, Supervision, Project administration. Divyakant Meva: Validation, Resources, Writing – review and editing.  \n**Funding:** Not applicable.  \n**Competing interests:** The authors declare no competing interests (not applicable).  \n'
-  '**Data and code availability:** The simulator, tuning logs, test results and figure scripts are in the supplementary package (code/ and results/); the repository is at https://github.com/kapopat1980/hatp-a3-pingpong and archived on Zenodo (doi: 10.5281/zenodo.24629532).  \n'
-  '**Use of AI tools:** [DISCLOSURE OF AI-ASSISTED DRAFTING AND CODING: PLACEHOLDER — complete according to target journal policy].\n')
+  '**Data and code availability:** The simulator, tuning logs, test results and figure scripts are in the supplementary package (code/ and results/); the repository is at https://github.com/kapopat1980/hatp-a3-pingpong and archived on Zenodo (version v1.1, doi: 10.5281/zenodo.24678847; all versions: 10.5281/zenodo.24629532).  \n'
+  )
 
 # ---------------- References
 A('## References\n')
